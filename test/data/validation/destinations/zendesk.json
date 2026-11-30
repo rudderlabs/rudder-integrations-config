@@ -74,14 +74,15 @@
     "result": true
   },
   {
-    "testTitle": "Unselected consent provider remains valid when a row is saved without a selection",
+    "testTitle": "Explicitly blank consent provider is rejected",
     "config": {
       "rudderAccountId": "account-123",
       "consentManagement": {
         "web": [{ "provider": "", "consents": [] }]
       }
     },
-    "result": true
+    "result": false,
+    "err": ["consentManagement.web.0.provider must be equal to one of the allowed values"]
   },
   {
     "testTitle": "Account reference is required",
