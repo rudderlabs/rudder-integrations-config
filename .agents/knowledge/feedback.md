@@ -155,3 +155,8 @@
 ## INT-7259 — GAOC Account Picker Copy Guidance
 
 - Keep the Google Ads Offline Conversions `customerId` nested account picker note aligned with the shared GAEC and GARL picker guidance: customers may select a manager or descendant account; selecting a top-level account clears the login customer ID, while selecting a descendant uses the top-level account as the login customer ID.
+
+## INT-7750 — Zendesk V2 Consent Review Guidance
+
+- Reviewer direction: keep the consent-row provider required in the Zendesk v2 form, but allow migrated rows without a provider in the persisted schema; reject an explicitly empty provider through the provider enums. Add a negative v2 validation fixture for the blank-provider case.
+- Resolve the Zendesk consent-provider schema-generator drift so `npm run check:schema:destination zendesk` emits no consent-provider warning; do not resolve it by making provider mandatory in persisted rows.
