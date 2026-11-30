@@ -565,7 +565,7 @@ def generate_schema_for_conditions_allOf(customFields, dbConfig, schema_field_na
             thenObj["properties"][field[schema_field_name]] = uiTypetoSchemaFn.get(
                 field["type"]
             )(field, dbConfig, schema_field_name)
-            if field.get("requiredInSchema", field.get("required")) == True:
+            if field.get("required") == True:
                 thenObj["required"].append(field[schema_field_name])
                 if "requiredErrorMessage" in field:
                     thenObj.setdefault("errorMessage", {"required": {}})
@@ -638,11 +638,8 @@ def generate_schema_for_dynamic_custom_form(field, dbConfig, schema_field_name):
         ):
             continue
 
-        if (
-            customField.get("requiredInSchema", customField.get("required")) == True
-            and is_always_visible(
-                customField, field[customFieldsKey], schema_field_name
-            )
+        if customField.get("required") == True and is_always_visible(
+            customField, field[customFieldsKey], schema_field_name
         ):
             requiredFields.append(customField[schema_field_name])
 

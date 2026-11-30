@@ -33,6 +33,7 @@
         ],
         "iosSwift": [
           {
+            "provider": "oneTrust",
             "consents": []
           }
         ]
@@ -55,10 +56,17 @@
     "result": true
   },
   {
-    "testTitle": "Migrated empty optional source name and provider-less consent row remain valid",
+    "testTitle": "Migrated empty optional source name remains valid",
     "config": {
       "rudderAccountId": "account-123",
-      "sourceName": "",
+      "sourceName": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Consent row without a provider is rejected",
+    "config": {
+      "rudderAccountId": "account-123",
       "consentManagement": {
         "web": [
           {
@@ -71,7 +79,8 @@
         ]
       }
     },
-    "result": true
+    "result": false,
+    "err": ["consentManagement.web.0 must have required property 'provider'"]
   },
   {
     "testTitle": "Explicitly blank consent provider is rejected",
