@@ -396,6 +396,54 @@ describe('Validation Tests', () => {
     });
   });
 
+  describe('Zendesk versioned destination', () => {
+    const directory = path.resolve('src/configurations/destinations/zendesk');
+    const root = readJson(path.join(directory, 'db-config.json'));
+    const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
+    const ui = readJson(path.join(directory, 'ui-config.json')).uiConfig;
+
+    it('preserves the supported v1 definition and links only the OAuth account in v2', () => {
+      expect(root.version).toBe('2.0');
+      expect(root.options.icon).toBe('zendesk');
+      expect(root.config.supportedAccountDefinitions.rudderAccountId).toEqual([
+        'DESTINATION_ZENDESK_OAUTH',
+      ]);
+      expect(root.config.destConfig.defaultConfig).toContain('rudderAccountId');
+      ['email', 'apiToken', 'domain'].forEach((field) => {
+        expect(root.config.destConfig.defaultConfig).not.toContain(field);
+      });
+      expect(root.config.secretKeys).toContain('apiToken');
+      expect(root.config.auth).toBeUndefined();
+      expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
+      expect(archived.options.icon).toBe('zendesk');
+      expect(archived.config.destConfig.defaultConfig).toEqual(
+        expect.arrayContaining(['email', 'apiToken', 'domain']),
+      );
+      expect(ui.baseTemplate[0].sections[0].groups[0].fields).toEqual([
+        expect.objectContaining({ type: 'accountManagementInput', configKey: 'rudderAccountId' }),
+      ]);
+      expect(
+        ui.baseTemplate[1].sections.map(
+          (section: { id?: string; title: string }) => section.id || section.title,
+        ),
+      ).toEqual(['Destination settings', 'consentSettings']);
+      expect(ui.sdkTemplate.fields).toEqual([]);
+      expect(ui.consentSettingsTemplate.fields[0].configKey).toBe('consentManagement');
+    });
+
+    getIntegrationData('zendesk-v1', 'versions').forEach((td: Record<string, unknown>) => {
+      it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
+        const validateV1 = () =>
+          validateConfig('zendesk', td.config as Record<string, unknown>, 'destinations', true, 1);
+        if (td.result === true) {
+          expect(validateV1()).toBeUndefined();
+        } else {
+          expect(validateV1).toThrow(JSON.stringify(td.err));
+        }
+      });
+    });
+  });
+
   // Destination tests
   Object.keys(destTcData).forEach((dest: string, destIdx: number) => {
     describe(`${destIdx + 1}. Destination - ${dest}`, () => {
@@ -1564,6 +1612,37 @@ describe('Account Definition validation tests', () => {
     it(`${integration}/${accountName} - account definition test`, async () => {
       const accDefConfig = await getAccountDefinitionConfig(integration, accountName, 'sources');
       await expect(validateAccountDefinitions(accDefConfig)).resolves.toEqual(true);
+    });
+  });
+
+  describe('Zendesk OAuth account options', () => {
+    const account = getAccountDefinitionSchema('zendesk', 'zendesk_oauth', 'destinations');
+    const validate = compileAccountSchemaWithErrorMessages(account.optionsSchema);
+
+    it('accepts a single Zendesk tenant label', () => {
+      ['mycompany', 'team-42', 'A', 'a'.repeat(63)].forEach((subdomain) => {
+        expect(validate({ subdomain })).toBe(true);
+      });
+    });
+
+    it('requires the subdomain and rejects hosts, URLs, and malformed labels', () => {
+      expect(validate({})).toBe(false);
+      expect(validate.errors?.[0]?.message).toBe("must have required property 'subdomain'");
+      [
+        '',
+        'mycompany.zendesk.com',
+        'https://mycompany.zendesk.com',
+        'a.b',
+        '-bad',
+        'bad-',
+        'a b',
+        'a'.repeat(64),
+      ].forEach((subdomain) => {
+        expect(validate({ subdomain })).toBe(false);
+        expect(validate.errors?.[0]?.message).toBe(
+          'Enter only your Zendesk subdomain (no .zendesk.com)',
+        );
+      });
     });
   });
 

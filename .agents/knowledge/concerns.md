@@ -166,3 +166,7 @@
 ## INT-7748 — Zendesk V1 Consent Schema Baseline Drift
 
 - Zendesk v1 `src/configurations/destinations/zendesk/schema.json` intentionally leaves `consentManagement.<source>.items` without `required: ["provider"]`, allowing previously saved consent rows lacking a provider. The UI still requires provider as before. Schema generation recommends adding the nested requirement, but applying it would break saved-config validation; treat the pre-existing warning as baseline drift rather than changing the persisted contract or making the UI field optional.
+
+## INT-7750 — Zendesk V2 Consent Generator Drift
+
+- Zendesk v2 preserves v1's acceptance of saved consent rows without `provider`, but `scripts/schemaGenerator.py` reports a `consentManagement.<source>.items.required` deletion warning against the authored v2 schema. `scripts/run-schema-validation.sh` treats generator warnings as fatal; do not silently add provider requiredness merely to clear this warning, since doing so would invalidate legacy rows preserved by the migration.
