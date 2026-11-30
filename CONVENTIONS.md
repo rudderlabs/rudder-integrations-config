@@ -394,6 +394,12 @@ whenever the field is `required: false` and declares neither `default` nor `defa
 three are the whole control surface — get them right and regenerate. A key invented to express the
 same intent is not read by anything and will silently do nothing.
 
+For a migrated `dynamicCustomForm` row whose stored entries may omit a field, use
+`"requiredInSchema": false` alongside `"required": true` on that row field. The form then
+requires a selection for new entries, while the generated schema keeps the key optional for
+older entries. A required `singleSelect` still excludes `""` from its generated enum, so an
+explicitly blank value is rejected. Use this only for confirmed saved-data compatibility.
+
 ## Where account credential fields live
 
 An account definition under `src/configurations/destinations/<dest>/accounts/<account>/` owns the
