@@ -169,4 +169,4 @@
 
 ## INT-7750 — Zendesk V2 Consent Generator Drift
 
-- Zendesk v2 preserves v1's acceptance of saved consent rows without `provider`, but `scripts/schemaGenerator.py` reports a `consentManagement.<source>.items.required` deletion warning against the authored v2 schema. `scripts/run-schema-validation.sh` treats generator warnings as fatal; do not silently add provider requiredness merely to clear this warning, since doing so would invalidate legacy rows preserved by the migration.
+- Earlier Zendesk v2 schema-generator drift came from allowing provider-less consent rows while the generator expected `consentManagement.<source>.items.required: ["provider"]`. Later reviewer direction, supported by a production audit of existing Zendesk consent rows, requires providers in v2 and rejects absent or blank providers; leave archived v1 unchanged. `scripts/run-schema-validation.sh` treats generator warnings as fatal, so keep v2 consent schema aligned with the standard generator rather than introducing a shared `requiredInSchema` switch.

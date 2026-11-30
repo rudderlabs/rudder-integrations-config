@@ -158,5 +158,5 @@
 
 ## INT-7750 — Zendesk V2 Consent Review Guidance
 
-- Reviewer direction: keep the consent-row provider required in the Zendesk v2 form, but allow migrated rows without a provider in the persisted schema; reject an explicitly empty provider through the provider enums. Add a negative v2 validation fixture for the blank-provider case.
-- Resolve the Zendesk consent-provider schema-generator drift so `npm run check:schema:destination zendesk` emits no consent-provider warning; do not resolve it by making provider mandatory in persisted rows.
+- Latest reviewer direction supersedes the earlier provider-less v2 compatibility assumption: keep `consentSettingsTemplate.rowFields.provider` required in the Zendesk v2 form and allow the standard schema generator to emit `items.required: ["provider"]` for each source's v2 consent rows. Production review found that existing Zendesk consent rows all have providers; the archived v1 definition remains unchanged.
+- V2 validation fixtures should reject both omitted and explicitly blank consent providers. Do not add `requiredInSchema` to the shared `scripts/schemaGenerator.py`, `CONVENTIONS.md`, or fixtures; `npm run check:schema:destination zendesk` should emit no consent-provider drift warning.
