@@ -932,5 +932,210 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: empty",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": ""
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "customDomainIntegrity: one sha384 hash",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "customDomainIntegrity: base64 plus and slash",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-///////////////////////////////////////////////////////////////+"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "customDomainIntegrity: wrong storage shape",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": ["customDomainIntegrity must be object"]
+  },
+  {
+    "testTitle": "customDomainIntegrity: two sha384 hashes",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "customDomainIntegrity: four sha384 hashes",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "customDomainIntegrity: sha256 algorithm",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: sha512 algorithm",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: short digest",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: long digest",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: base64url character",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: double space",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: trailing space",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "customDomainIntegrity: fifth hash",
+    "config": {
+      "advertiserId": "sample-id",
+      "customDomain": {
+        "web": "example.com"
+      },
+      "customDomainIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "customDomainIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]

@@ -967,5 +967,210 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: empty",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": ""
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: one sha384 hash",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: base64 plus and slash",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-///////////////////////////////////////////////////////////////+"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: wrong storage shape",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": ["nativeSdkUrlIntegrity must be object"]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: two sha384 hashes",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: four sha384 hashes",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: sha256 algorithm",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: sha512 algorithm",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: short digest",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: long digest",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: base64url character",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: double space",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: trailing space",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "nativeSdkUrlIntegrity: fifth hash",
+    "config": {
+      "accountId": "sample-account",
+      "nativeSdkUrl": {
+        "web": "https://example.com/script.js"
+      },
+      "nativeSdkUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "nativeSdkUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]

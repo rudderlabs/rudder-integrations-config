@@ -833,5 +833,146 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: empty",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: one sha384 hash",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: base64 plus and slash",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-///////////////////////////////////////////////////////////////+"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: two sha384 hashes",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: four sha384 hashes",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: sha256 algorithm",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: sha512 algorithm",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: short digest",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: long digest",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: base64url character",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: double space",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: trailing space",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "yourInstanceIntegrity: fifth hash",
+    "config": {
+      "teamApiKey": "sample-key",
+      "yourInstance": "https://example.com/script.js",
+      "yourInstanceIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "yourInstanceIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]
