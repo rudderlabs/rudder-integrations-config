@@ -152,3 +152,7 @@
 
 - Array-item schemas cannot reference the root `format`, so HTTP v2's FORM-only rejection of `eventOverrides[].maxBatchSize` lives in a root `configSchema.allOf` if/then in `src/configurations/destinations/http/schema.json`. A persisted top-level FORM `maxBatchSize` stays accepted for compatibility.
 - The `httpEventOverrides` UI widget is keyless, so there is no nested `maxBatchSize` field to gate with `preRequisites`; keep the widget available for FORM and enforce in the schema.
+
+## INT-7775 — Strict Ajv Conditional Required Properties
+
+- In `src/schemas/account/account-db-config-schema.json`, the `displayOptions` `if`/`then` rule requiring banner fields for deprecated accounts must also declare those fields under `then.properties`: the repository's strict Ajv compilation rejects `then.required` keys absent from that same subschema (`strictRequired`). Boolean `true` entries in `then.properties` satisfy this without duplicating the string and `minLength: 1` constraints already declared in `displayOptions.properties`.
