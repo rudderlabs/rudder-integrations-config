@@ -431,6 +431,15 @@ describe('Validation Tests', () => {
       expect(ui.consentSettingsTemplate.fields[0].configKey).toBe('consentManagement');
     });
 
+    it('gates v2 and its OAuth account while leaving v1 visible', () => {
+      const account = readJson(path.join(directory, 'accounts/zendesk_oauth/db-config.json'));
+      const gate = { flags: [{ name: 'AMP_enable-zendesk-v2-destination', value: false }] };
+
+      expect(root.options.hidden.gate).toEqual(gate);
+      expect(account.displayOptions.hidden.gate).toEqual(gate);
+      expect(archived.options.hidden).toBeUndefined();
+    });
+
     getIntegrationData('zendesk-v1', 'versions').forEach((td: Record<string, unknown>) => {
       it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
         const validateV1 = () =>
