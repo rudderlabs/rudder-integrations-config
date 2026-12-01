@@ -2503,7 +2503,43 @@ describe('Account Definition validation tests', () => {
       },
       expected: '["displayOptions.deprecationLabel must be string"]',
     },
+    ...(['deprecationBannerMessage', 'deprecationBannerDescription'] as const).map((field) => ({
+      description: `displayOptions.${field} wrong type`,
+      input: {
+        ...getMinimalAccountDefinition(),
+        displayOptions: { deprecated: true, [field]: 123 },
+      },
+      expected: `["displayOptions.${field} must be string"]`,
+    })),
   ];
+
+  it('accepts Salesforce legacy OAuth banner copy without changing the account picker label', async () => {
+    const account = await getAccountDefinitionConfig(
+      'salesforce_oauth',
+      'salesforce_oauth',
+      'destinations',
+    );
+    expect(account.name).toBe('DESTINATION_SALESFORCE_OAUTH');
+    expect(account.displayOptions).toEqual({
+      deprecated: true,
+      deprecationLabel: "Create a new account using the 'OAuth (ECA)' option.",
+      deprecationBannerMessage:
+        'Action required: Replace your Salesforce OAuth account by 28 Feb 2027',
+      deprecationBannerDescription:
+        "This destination uses the legacy Salesforce OAuth account type, which stops working on 28 Feb 2027. Use Switch account to connect a new account with the 'OAuth (ECA)' option.",
+    });
+    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
+  });
+
+  it('accepts deprecated accounts without banner copy and leaves it absent', async () => {
+    const account = {
+      ...getMinimalAccountDefinition(),
+      displayOptions: { deprecated: true },
+    };
+    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
+    expect(account.displayOptions).not.toHaveProperty('deprecationBannerMessage');
+    expect(account.displayOptions).not.toHaveProperty('deprecationBannerDescription');
+  });
 
   it.each(malformedAccountDefConfigs)('$description', async (testCase) => {
     await expect(validateAccountDefinitions(testCase.input)).rejects.toThrow(

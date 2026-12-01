@@ -91,3 +91,8 @@
 
 - `test/validation.test.ts` rebuilt the full AJV destination/source registry in three separate `init()` calls with Jest's default five-second hook timeout. In CI, initialization took roughly 5–6 seconds and the Validation Tests `beforeAll` timed out, cascading into thousands of cases failing before their assertions ran.
 - Initialize the registry once in a file-level `beforeAll` with a realistic 30-second hook timeout; retain the schema assertions rather than treating the timeout cascade as validation failures.
+
+## INT-7775 — Account Fixture Lookup and AJV Defaults
+
+- `test/validation.test.ts::getAccountDefinitionConfig` looks up the actual account directory (for legacy Salesforce OAuth, `salesforce_oauth`), not the definition name (`DESTINATION_SALESFORCE_OAUTH`); passing the definition name fails the lookup.
+- `src/validator/index.ts::validateAccountDefinitions` enables AJV `useDefaults`, which may insert the pre-existing `displayOptions.deprecationLabel: "Deprecated"` while validating. To check that optional banner copy is not defaulted, assert only that `deprecationBannerMessage` and `deprecationBannerDescription` remain absent rather than expecting the entire `displayOptions` object to stay unchanged.
