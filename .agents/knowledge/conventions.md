@@ -436,5 +436,5 @@
 
 ## INT-7775 — Account Definition Deprecation Banner Copy
 
-- `src/schemas/account/account-db-config-schema.json` documents optional string `displayOptions.deprecationBannerMessage` and `deprecationBannerDescription`. Do not require them when `deprecated` is true or assign schema defaults: older deprecated account definitions must leave the keys absent so the destination view can fall back independently for each missing field. Reject non-string values even on deprecated definitions.
+- `src/schemas/account/account-db-config-schema.json` requires non-empty string `displayOptions.deprecationBannerMessage` and `deprecationBannerDescription` when `deprecated` is true. Nondeprecated accounts may omit them. Do not assign schema defaults; reject missing, empty, or non-string banner copy on deprecated definitions.
 - Legacy Salesforce OAuth (`src/configurations/destinations/salesforce_oauth/accounts/salesforce_oauth/db-config.json`) supplies banner copy naming 28 Feb 2027. Keep `displayOptions.deprecationLabel` separate: it is the account picker's disabled reason, not destination-view banner copy.

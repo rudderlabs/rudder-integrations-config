@@ -2507,7 +2507,12 @@ describe('Account Definition validation tests', () => {
       description: `displayOptions.${field} wrong type`,
       input: {
         ...getMinimalAccountDefinition(),
-        displayOptions: { deprecated: true, [field]: 123 },
+        displayOptions: {
+          deprecated: true,
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+          [field]: 123,
+        },
       },
       expected: `["displayOptions.${field} must be string"]`,
     })),
@@ -2531,14 +2536,52 @@ describe('Account Definition validation tests', () => {
     await expect(validateAccountDefinitions(account)).resolves.toBe(true);
   });
 
-  it('accepts deprecated accounts without banner copy and leaves it absent', async () => {
-    const account = {
-      ...getMinimalAccountDefinition(),
-      displayOptions: { deprecated: true },
-    };
-    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
-    expect(account.displayOptions).not.toHaveProperty('deprecationBannerMessage');
-    expect(account.displayOptions).not.toHaveProperty('deprecationBannerDescription');
+  it.each([
+    {
+      field: 'deprecationBannerMessage',
+      displayOptions: {
+        deprecated: true,
+        deprecationBannerDescription: 'Switch to a supported account.',
+      },
+    },
+    {
+      field: 'deprecationBannerDescription',
+      displayOptions: { deprecated: true, deprecationBannerMessage: 'Replace this account' },
+    },
+  ])('rejects deprecated accounts missing $field', async ({ field, displayOptions }) => {
+    await expectValidationError(
+      validateAccountDefinitions({ ...getMinimalAccountDefinition(), displayOptions }),
+      `must have required property '${field}'`,
+      false,
+    );
+  });
+
+  it.each(['deprecationBannerMessage', 'deprecationBannerDescription'] as const)(
+    'rejects deprecated accounts with empty %s',
+    async (field) => {
+      await expectValidationError(
+        validateAccountDefinitions({
+          ...getMinimalAccountDefinition(),
+          displayOptions: {
+            deprecated: true,
+            deprecationBannerMessage: 'Replace this account',
+            deprecationBannerDescription: 'Switch to a supported account.',
+            [field]: '',
+          },
+        }),
+        `displayOptions.${field} must NOT have fewer than 1 characters`,
+        false,
+      );
+    },
+  );
+
+  it('accepts nondeprecated accounts without banner copy', async () => {
+    await expect(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: { deprecated: false },
+      }),
+    ).resolves.toBe(true);
   });
 
   it.each(malformedAccountDefConfigs)('$description', async (testCase) => {

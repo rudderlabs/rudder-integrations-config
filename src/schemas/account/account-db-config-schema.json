@@ -151,14 +151,29 @@
         },
         "deprecationBannerMessage": {
           "type": "string",
+          "minLength": 1,
           "title": "Deprecation Banner Message",
-          "description": "Optional destination-view banner message when displayOptions.deprecated is true. If omitted, the webapp uses its default message."
+          "description": "Destination-view banner message, required when displayOptions.deprecated is true."
         },
         "deprecationBannerDescription": {
           "type": "string",
+          "minLength": 1,
           "title": "Deprecation Banner Description",
-          "description": "Optional destination-view banner description when displayOptions.deprecated is true. If omitted, the webapp uses its default description."
+          "description": "Destination-view banner description, required when displayOptions.deprecated is true."
         }
+      },
+      "if": {
+        "properties": {
+          "deprecated": { "const": true }
+        },
+        "required": ["deprecated"]
+      },
+      "then": {
+        "properties": {
+          "deprecationBannerMessage": true,
+          "deprecationBannerDescription": true
+        },
+        "required": ["deprecationBannerMessage", "deprecationBannerDescription"]
       }
     }
   },
