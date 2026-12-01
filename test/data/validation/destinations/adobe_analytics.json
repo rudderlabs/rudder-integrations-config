@@ -1647,5 +1647,287 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: empty",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: one sha384 hash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: base64 plus and slash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-///////////////////////////////////////////////////////////////+"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: two sha384 hashes",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: four sha384 hashes",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: sha256 algorithm",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: sha512 algorithm",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: short digest",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: long digest",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: base64url character",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: double space",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: trailing space",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyNormalUrlIntegrity: fifth hash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyNormalUrl": "https://example.com/script.js",
+      "proxyNormalUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyNormalUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: empty",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: one sha384 hash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: base64 plus and slash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-///////////////////////////////////////////////////////////////+"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: two sha384 hashes",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: four sha384 hashes",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: sha256 algorithm",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: sha512 algorithm",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: short digest",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: long digest",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: base64url character",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: double space",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: trailing space",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "proxyHeartbeatUrlIntegrity: fifth hash",
+    "config": {
+      "reportSuiteIds": "sample-id",
+      "proxyHeartbeatUrl": "https://example.com/script.js",
+      "proxyHeartbeatUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "proxyHeartbeatUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]

@@ -693,5 +693,146 @@
     "err": [
       "consentManagement.web Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: empty",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "serverUrlIntegrity: one sha384 hash",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "serverUrlIntegrity: base64 plus and slash",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-///////////////////////////////////////////////////////////////+"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "serverUrlIntegrity: two sha384 hashes",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "serverUrlIntegrity: four sha384 hashes",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "serverUrlIntegrity: sha256 algorithm",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: sha512 algorithm",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: short digest",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: long digest",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: base64url character",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: double space",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: trailing space",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "serverUrlIntegrity: fifth hash",
+    "config": {
+      "containerID": "GTM-123",
+      "serverUrl": "https://example.com/script.js",
+      "serverUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "serverUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]

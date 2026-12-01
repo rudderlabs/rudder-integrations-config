@@ -200,11 +200,47 @@
                   },
                   {
                     "type": "textInput",
+                    "label": "Adobe Analytics Javascript SDK Proxy URL integrity hash",
+                    "configKey": "proxyNormalUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
+                    "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyNormalUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "textInput",
                     "label": "Adobe Analytics Hearbeat SDK Proxy URL",
                     "configKey": "proxyHeartbeatUrl",
                     "regex": "(?!.*\\.ngrok\\.io)^(.{0,100})$",
                     "regexErrorMessage": "Please put a valid url",
                     "note": "Enter your proxy url for hosting adobe analytics Heartbeat SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js-heartbeat.js"
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Adobe Analytics Heartbeat SDK Proxy URL integrity hash",
+                    "configKey": "proxyHeartbeatUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
+                    "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyHeartbeatUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   }
                 ]
               }

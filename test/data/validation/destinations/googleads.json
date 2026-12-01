@@ -1081,5 +1081,146 @@
     },
     "result": false,
     "err": ["dynamicRemarketing.web must be boolean"]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: empty",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: one sha384 hash",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: base64 plus and slash",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-///////////////////////////////////////////////////////////////+"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: two sha384 hashes",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: four sha384 hashes",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: sha256 algorithm",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: sha512 algorithm",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: short digest",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: long digest",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: base64url character",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: double space",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: trailing space",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: fifth hash",
+    "config": {
+      "conversionID": "AW-123",
+      "sdkBaseUrl": "https://example.com/script.js",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$\""
+    ]
   }
 ]

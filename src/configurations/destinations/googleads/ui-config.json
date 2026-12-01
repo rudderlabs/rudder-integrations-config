@@ -128,6 +128,24 @@
                     "note": "Enter the full URL that loads the Google tag script. RudderStack uses this URL as-is and appends the `?id=<conversionId>`, so it must resolve to the gtag script. Example: `https://custom.example.com/abc/gtag/js` or `https://custom.example.com/x/y/z`. If left empty, `https://www.googletagmanager.com/gtag/js` will be used.",
                     "placeholder": "e.g: https://www.example.com",
                     "default": "https://www.googletagmanager.com"
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Custom Domain URL integrity hash",
+                    "configKey": "sdkBaseUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
+                    "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "sdkBaseUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   }
                 ]
               },

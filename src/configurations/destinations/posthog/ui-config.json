@@ -21,6 +21,25 @@
           "regexErrorMessage": "Invalid Instance URL",
           "placeholder": "e.g: https://app.posthog.com",
           "secret": true
+        },
+        {
+          "type": "textInput",
+          "label": "Instance URL integrity hash",
+          "value": "yourInstanceIntegrity",
+          "clearValueWhenHidden": true,
+          "allowEnvironmentVariableReference": false,
+          "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
+          "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+          "required": false,
+          "footerNote": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
+          "preRequisites": {
+            "fields": [
+              {
+                "configKey": "yourInstance",
+                "exists": true
+              }
+            ]
+          }
         }
       ]
     },
