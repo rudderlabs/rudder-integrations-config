@@ -527,6 +527,68 @@ describe('Validation Tests', () => {
   });
 });
 
+describe('Google Cloud Pub/Sub destination UI config', () => {
+  it('gates WIF fields while retaining credentials when the flag is off', () => {
+    const { fields } = readJson('src/configurations/destinations/googlepubsub/ui-config.json')
+      .uiConfig[0];
+    const byValue = Object.fromEntries(
+      fields.map((field: { value: string }) => [field.value, field]),
+    );
+    const featureFlag = 'AMP_enable-googlepubsub-workload-identity-federation';
+    const wifKeys = [
+      'workloadIdentityProjectNumber',
+      'workloadIdentityPoolId',
+      'workloadIdentityProviderId',
+      'workloadIdentityTargetServiceAccount',
+    ];
+    expect(byValue.authMethod).toMatchObject({
+      defaultOption: { value: 'serviceAccountKey' },
+      preRequisites: {
+        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
+        featureFlags: [{ configKey: featureFlag, value: true }],
+        prerequisitesCondition: 'or',
+      },
+    });
+    expect(byValue.credentials).toMatchObject({
+      required: true,
+      secret: true,
+      preRequisites: {
+        fields: [{ configKey: 'authMethod', value: 'serviceAccountKey' }],
+        featureFlags: [{ configKey: featureFlag }],
+        prerequisitesCondition: 'or',
+      },
+    });
+    wifKeys.forEach((key) => {
+      expect(byValue[key].preRequisites).toEqual({
+        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
+        featureFlags: [{ configKey: featureFlag, value: true }],
+      });
+    });
+    expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'assumed-role/data-plane-service-account/<workspaceID>',
+    );
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
+    const visible = (authMethod: string | undefined, featureEnabled: boolean | undefined) =>
+      ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+        isFieldVisible(byValue[key], {
+          featureFlag,
+          featureEnabled,
+          config: { authMethod },
+        }),
+      );
+    [undefined, false].forEach((featureEnabled) => {
+      expect(visible(undefined, featureEnabled)).toEqual(['credentials']);
+      expect(visible('workloadIdentityFederation', featureEnabled)).toEqual([
+        'authMethod',
+        'credentials',
+      ]);
+    });
+    expect(visible('serviceAccountKey', true)).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation', true)).toEqual(['authMethod', ...wifKeys]);
+  });
+});
+
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 

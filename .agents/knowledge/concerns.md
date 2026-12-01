@@ -166,3 +166,8 @@
 ## INT-7748 — Zendesk V1 Consent Schema Baseline Drift
 
 - Zendesk v1 `src/configurations/destinations/zendesk/schema.json` intentionally leaves `consentManagement.<source>.items` without `required: ["provider"]`, allowing previously saved consent rows lacking a provider. The UI still requires provider as before. Schema generation recommends adding the nested requirement, but applying it would break saved-config validation; treat the pre-existing warning as baseline drift rather than changing the persisted contract or making the UI field optional.
+
+## RUD-3572 — Pub/Sub Legacy Schema-Generator Release Gate
+
+- `scripts/schemaGenerator.py` computes unconditional top-level `required` entries for Pub/Sub's required legacy UI fields in `defaultConfig`, ignoring unified `preRequisites`. After adding key/WIF field gating, it recommends requiring `credentials` and three WIF identifiers together, which would reject valid keyless WIF configurations. `scripts/run-schema-validation.sh` treats these warnings as fatal for changed UI; the wrapper is a release blocker requiring a general generator capability change, not a destination-specific exemption, weakened UI requiredness, or an unconditional schema update.
+- Pub/Sub also has a pre-existing generator warning about missing `required: ["provider"]` in 13 consent-management source-row schemas. Distinguish that baseline drift from the new authentication required-list warning when resolving the release gate.

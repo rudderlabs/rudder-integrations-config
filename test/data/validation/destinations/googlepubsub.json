@@ -19,6 +19,134 @@
     "result": true
   },
   {
+    "testTitle": "Explicit service account key authentication",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Explicit key authentication requires credentials",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey"
+    },
+    "result": false,
+    "err": [
+      " Service Account Key authentication requires credentials.",
+      " must match \"else\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF without credentials or impersonation",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF with optional service account impersonation",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF missing its pool ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF missing its provider ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool"
+    },
+    "result": false,
+    "err": [
+      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF with an invalid pool ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-invalid",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Switching from WIF to a key allows retained empty WIF fields",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}",
+      "workloadIdentityProjectNumber": "",
+      "workloadIdentityPoolId": "",
+      "workloadIdentityProviderId": "",
+      "workloadIdentityTargetServiceAccount": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Switching from a key to WIF allows retained empty credentials",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "credentials": "",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Active WIF fields cannot be empty after switching from a key",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "credentials": "",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      " must match \"then\" schema"
+    ]
+  },
+  {
     "config": {
       "eventToTopicMap": [
         {
@@ -54,7 +182,10 @@
       ]
     },
     "result": false,
-    "err": [" must have required property 'credentials'"]
+    "err": [
+      " Service Account Key authentication requires credentials.",
+      " must match \"else\" schema"
+    ]
   },
   {
     "testTitle": "With valid multiple consent management providers config",
