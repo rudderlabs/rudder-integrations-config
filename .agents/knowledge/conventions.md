@@ -438,4 +438,3 @@
 
 - `src/schemas/account/account-db-config-schema.json` documents optional string `displayOptions.deprecationBannerMessage` and `deprecationBannerDescription`. Do not require them when `deprecated` is true or assign schema defaults: older deprecated account definitions must leave the keys absent so the destination view can fall back independently for each missing field. Reject non-string values even on deprecated definitions.
 - Legacy Salesforce OAuth (`src/configurations/destinations/salesforce_oauth/accounts/salesforce_oauth/db-config.json`) supplies banner copy naming 28 Feb 2027. Keep `displayOptions.deprecationLabel` separate: it is the account picker's disabled reason, not destination-view banner copy.
-- The Salesforce banner directs customers to switch to `OAuth (ECA)` before deleting the legacy account. A shared legacy account should only be deleted after it is no longer used by any other destination.
