@@ -155,3 +155,9 @@
 ## INT-7259 — GAOC Account Picker Copy Guidance
 
 - Keep the Google Ads Offline Conversions `customerId` nested account picker note aligned with the shared GAEC and GARL picker guidance: customers may select a manager or descendant account; selecting a top-level account clears the login customer ID, while selecting a descendant uses the top-level account as the login customer ID.
+
+## SDK-7362 — SRI Fields Compatible With Current Webapp
+
+- Reviewer direction overrides URL-dependent visibility for legacy Appcues: leave `nativeSdkUrlIntegrity` optional and visible without a `nativeSdkUrl` prerequisite. Keep Rockerbox's `customDomain.web` URL prerequisite; do not generalize the Appcues exception.
+- Do not set `allowEnvironmentVariableReference` on the SRI integrity fields; they validate literal SHA-384 hashes.
+- Do not set `clearValueWhenHidden` on legacy `value`-keyed SRI fields in Appcues, GTM, Matomo, Post Affiliate Pro, or PostHog. Retain it on supported form-builder fields. These choices avoid requiring companion webapp or config-backend changes.
