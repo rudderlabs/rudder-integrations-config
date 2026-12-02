@@ -2503,7 +2503,124 @@ describe('Account Definition validation tests', () => {
       },
       expected: '["displayOptions.deprecationLabel must be string"]',
     },
+    ...(['deprecationBannerMessage', 'deprecationBannerDescription'] as const).map((field) => ({
+      description: `displayOptions.${field} wrong type`,
+      input: {
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: 'Use a supported account.',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+          [field]: 123,
+        },
+      },
+      expected: `["displayOptions.${field} must be string"]`,
+    })),
   ];
+
+  it('accepts Salesforce legacy OAuth banner copy without changing the account picker label', async () => {
+    const account = await getAccountDefinitionConfig(
+      'salesforce_oauth',
+      'salesforce_oauth',
+      'destinations',
+    );
+    expect(account.name).toBe('DESTINATION_SALESFORCE_OAUTH');
+    expect(account.displayOptions).toEqual({
+      deprecated: true,
+      deprecationLabel: "Create a new account using the 'OAuth (ECA)' option.",
+      deprecationBannerMessage:
+        'Action required: Replace your Salesforce OAuth account before 28 Feb 2027',
+      deprecationBannerDescription:
+        "This destination uses the legacy Salesforce OAuth account type, which is deprecated and can no longer be re-authorized. It is scheduled to be retired on 28 Feb 2027. Use Switch account to connect a new account with the 'OAuth (ECA)' option.",
+    });
+    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
+  });
+
+  it.each([
+    {
+      field: 'deprecationBannerMessage',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerDescription: 'Switch to a supported account.',
+      },
+    },
+    {
+      field: 'deprecationBannerDescription',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerMessage: 'Replace this account',
+      },
+    },
+  ])('rejects deprecated accounts missing $field', async ({ field, displayOptions }) => {
+    await expectValidationError(
+      validateAccountDefinitions({ ...getMinimalAccountDefinition(), displayOptions }),
+      `must have required property '${field}'`,
+      false,
+    );
+  });
+
+  it.each(['deprecationBannerMessage', 'deprecationBannerDescription'] as const)(
+    'rejects deprecated accounts with empty %s',
+    async (field) => {
+      await expectValidationError(
+        validateAccountDefinitions({
+          ...getMinimalAccountDefinition(),
+          displayOptions: {
+            deprecated: true,
+            deprecationLabel: 'Use a supported account.',
+            deprecationBannerMessage: 'Replace this account',
+            deprecationBannerDescription: 'Switch to a supported account.',
+            [field]: '',
+          },
+        }),
+        `displayOptions.${field} must NOT have fewer than 1 characters`,
+        false,
+      );
+    },
+  );
+
+  it('rejects deprecated accounts missing deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      "must have required property 'deprecationLabel'",
+      false,
+    );
+  });
+
+  it('rejects deprecated accounts with an empty deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: '',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      'displayOptions.deprecationLabel must NOT have fewer than 1 characters',
+      false,
+    );
+  });
+
+  it('accepts nondeprecated accounts without deprecation copy', async () => {
+    await expect(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: { deprecated: false },
+      }),
+    ).resolves.toBe(true);
+  });
 
   it.each(malformedAccountDefConfigs)('$description', async (testCase) => {
     await expect(validateAccountDefinitions(testCase.input)).rejects.toThrow(
