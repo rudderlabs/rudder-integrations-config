@@ -155,3 +155,8 @@
 ## INT-7259 — GAOC Account Picker Copy Guidance
 
 - Keep the Google Ads Offline Conversions `customerId` nested account picker note aligned with the shared GAEC and GARL picker guidance: customers may select a manager or descendant account; selecting a top-level account clears the login customer ID, while selecting a descendant uses the top-level account as the login customer ID.
+
+## INT-7775 — Salesforce OAuth Deprecation Banner Review Guidance
+
+- In the legacy Salesforce OAuth account definition's banner, describe the current inability to re-authorize and say retirement is scheduled for 28 Feb 2027; do not claim the account stops working on that date, because the planned retirement may move.
+- Do not instruct customers to delete the legacy account in banner copy: the webapp already blocks deletion while a destination uses it.

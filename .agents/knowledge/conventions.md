@@ -434,6 +434,11 @@
 - Preserve the legacy string regexes for Zendesk persisted fields and its cloud-only connection modes when migrating the form. Zendesk v1 retains destination-form token credentials; do not introduce account-picker fields into this version.
 - In `ui-config.json` `consentSettingsTemplate`, represent `consents` with a `tagInput` using `tagKey: "consent"` to retain the saved array-of-`{consent: string}` shape; keep provider required in the UI as in the legacy form. In `schema.json`, omit `items.required` for legacy rows without a provider, but exclude the empty string from every provider enum so an explicitly blank provider is invalid.
 
+## INT-7775 — Account Definition Deprecation Banner Copy
+
+- `src/schemas/account/account-db-config-schema.json` requires non-empty string `displayOptions.deprecationLabel`, `deprecationBannerMessage`, and `deprecationBannerDescription` when `deprecated` is true. Nondeprecated accounts may omit all three. Do not assign schema defaults; reject missing, empty, or non-string deprecation copy on deprecated definitions.
+- Legacy Salesforce OAuth (`src/configurations/destinations/salesforce_oauth/accounts/salesforce_oauth/db-config.json`) supplies banner copy naming 28 Feb 2027. Keep `displayOptions.deprecationLabel` separate: it is the account picker's disabled reason, while the other two fields are destination-view banner copy.
+
 ## RUD-3572 — Pub/Sub Key and WIF Form Compatibility
 
 - In `src/configurations/destinations/googlepubsub/ui-config.json`, retain the legacy Credentials field's `required: true` while gating it with unified `preRequisites`: show it when `authMethod` is `serviceAccountKey` or the WIF feature flag is false/missing. A flag prerequisite without `value` handles the missing-flag fallback; the WIF selector and inputs require the enabled flag.
