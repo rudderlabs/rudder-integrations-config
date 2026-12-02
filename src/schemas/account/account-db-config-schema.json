@@ -144,10 +144,10 @@
         },
         "deprecationLabel": {
           "type": "string",
+          "minLength": 1,
           "title": "Deprecation Label",
-          "description": "The deprecation label for the account type.",
-          "$comment": "This is used to display a deprecation label in the UI when displayOptions.deprecated is 'true'.",
-          "default": "Deprecated"
+          "description": "Account-picker disabled reason, required when displayOptions.deprecated is true.",
+          "$comment": "Shown when selecting a deprecated account type in the webapp; separate from destination-view banner copy."
         },
         "deprecationBannerMessage": {
           "type": "string",
@@ -170,10 +170,11 @@
       },
       "then": {
         "properties": {
+          "deprecationLabel": true,
           "deprecationBannerMessage": true,
           "deprecationBannerDescription": true
         },
-        "required": ["deprecationBannerMessage", "deprecationBannerDescription"]
+        "required": ["deprecationLabel", "deprecationBannerMessage", "deprecationBannerDescription"]
       }
     }
   },

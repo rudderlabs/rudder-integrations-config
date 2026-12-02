@@ -2509,6 +2509,7 @@ describe('Account Definition validation tests', () => {
         ...getMinimalAccountDefinition(),
         displayOptions: {
           deprecated: true,
+          deprecationLabel: 'Use a supported account.',
           deprecationBannerMessage: 'Replace this account',
           deprecationBannerDescription: 'Switch to a supported account.',
           [field]: 123,
@@ -2541,12 +2542,17 @@ describe('Account Definition validation tests', () => {
       field: 'deprecationBannerMessage',
       displayOptions: {
         deprecated: true,
+        deprecationLabel: 'Use a supported account.',
         deprecationBannerDescription: 'Switch to a supported account.',
       },
     },
     {
       field: 'deprecationBannerDescription',
-      displayOptions: { deprecated: true, deprecationBannerMessage: 'Replace this account' },
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerMessage: 'Replace this account',
+      },
     },
   ])('rejects deprecated accounts missing $field', async ({ field, displayOptions }) => {
     await expectValidationError(
@@ -2564,6 +2570,7 @@ describe('Account Definition validation tests', () => {
           ...getMinimalAccountDefinition(),
           displayOptions: {
             deprecated: true,
+            deprecationLabel: 'Use a supported account.',
             deprecationBannerMessage: 'Replace this account',
             deprecationBannerDescription: 'Switch to a supported account.',
             [field]: '',
@@ -2575,7 +2582,38 @@ describe('Account Definition validation tests', () => {
     },
   );
 
-  it('accepts nondeprecated accounts without banner copy', async () => {
+  it('rejects deprecated accounts missing deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      "must have required property 'deprecationLabel'",
+      false,
+    );
+  });
+
+  it('rejects deprecated accounts with an empty deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: '',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      'displayOptions.deprecationLabel must NOT have fewer than 1 characters',
+      false,
+    );
+  });
+
+  it('accepts nondeprecated accounts without deprecation copy', async () => {
     await expect(
       validateAccountDefinitions({
         ...getMinimalAccountDefinition(),

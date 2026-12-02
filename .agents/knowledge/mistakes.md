@@ -95,4 +95,4 @@
 ## INT-7775 — Account Fixture Lookup and AJV Defaults
 
 - `test/validation.test.ts::getAccountDefinitionConfig` looks up the actual account directory (for legacy Salesforce OAuth, `salesforce_oauth`), not the definition name (`DESTINATION_SALESFORCE_OAUTH`); passing the definition name fails the lookup.
-- `src/validator/index.ts::validateAccountDefinitions` enables AJV `useDefaults`, which may insert the pre-existing `displayOptions.deprecationLabel: "Deprecated"` while validating. To check that optional banner copy is not defaulted, assert only that `deprecationBannerMessage` and `deprecationBannerDescription` remain absent rather than expecting the entire `displayOptions` object to stay unchanged.
+- `src/validator/index.ts::validateAccountDefinitions` enables AJV `useDefaults`. A schema default on `displayOptions.deprecationLabel` would hide a missing required label during validation, so deprecated definitions require the label and both banner fields without defaults; nondeprecated definitions may omit all three.
