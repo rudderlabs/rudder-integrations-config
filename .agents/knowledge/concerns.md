@@ -170,3 +170,8 @@
 ## INT-7750 — Zendesk V2 Consent Generator Drift
 
 - Earlier Zendesk v2 schema-generator drift came from allowing provider-less consent rows while the generator expected `consentManagement.<source>.items.required: ["provider"]`. Later reviewer direction, supported by a production audit of existing Zendesk consent rows, requires providers in v2 and rejects absent or blank providers; leave archived v1 unchanged. `scripts/run-schema-validation.sh` treats generator warnings as fatal, so keep v2 consent schema aligned with the standard generator rather than introducing a shared `requiredInSchema` switch.
+
+## RUD-3572 — Pub/Sub Legacy Schema-Generator Release Gate
+
+- `scripts/schemaGenerator.py` computes unconditional top-level `required` entries for Pub/Sub's required legacy UI fields in `defaultConfig`, ignoring unified `preRequisites`. After adding key/WIF field gating, it recommends requiring `credentials` and three WIF identifiers together, which would reject valid keyless WIF configurations. `scripts/run-schema-validation.sh` treats these warnings as fatal for changed UI; the wrapper is a release blocker requiring a general generator capability change, not a destination-specific exemption, weakened UI requiredness, or an unconditional schema update.
+- Pub/Sub also has a pre-existing generator warning about missing `required: ["provider"]` in 13 consent-management source-row schemas. Distinguish that baseline drift from the new authentication required-list warning when resolving the release gate.

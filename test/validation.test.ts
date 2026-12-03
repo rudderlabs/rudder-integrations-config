@@ -584,6 +584,68 @@ describe('Validation Tests', () => {
   });
 });
 
+describe('Google Cloud Pub/Sub destination UI config', () => {
+  it('gates WIF fields while retaining credentials when the flag is off', () => {
+    const { fields } = readJson('src/configurations/destinations/googlepubsub/ui-config.json')
+      .uiConfig[0];
+    const byValue = Object.fromEntries(
+      fields.map((field: { value: string }) => [field.value, field]),
+    );
+    const featureFlag = 'AMP_enable-googlepubsub-workload-identity-federation';
+    const wifKeys = [
+      'workloadIdentityProjectNumber',
+      'workloadIdentityPoolId',
+      'workloadIdentityProviderId',
+      'workloadIdentityTargetServiceAccount',
+    ];
+    expect(byValue.authMethod).toMatchObject({
+      defaultOption: { value: 'serviceAccountKey' },
+      preRequisites: {
+        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
+        featureFlags: [{ configKey: featureFlag, value: true }],
+        prerequisitesCondition: 'or',
+      },
+    });
+    expect(byValue.credentials).toMatchObject({
+      required: true,
+      secret: true,
+      preRequisites: {
+        fields: [{ configKey: 'authMethod', value: 'serviceAccountKey' }],
+        featureFlags: [{ configKey: featureFlag }],
+        prerequisitesCondition: 'or',
+      },
+    });
+    wifKeys.forEach((key) => {
+      expect(byValue[key].preRequisites).toEqual({
+        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
+        featureFlags: [{ configKey: featureFlag, value: true }],
+      });
+    });
+    expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'assumed-role/data-plane-service-account/<workspaceID>',
+    );
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
+    const visible = (authMethod: string | undefined, featureEnabled: boolean | undefined) =>
+      ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+        isFieldVisible(byValue[key], {
+          featureFlag,
+          featureEnabled,
+          config: { authMethod },
+        }),
+      );
+    [undefined, false].forEach((featureEnabled) => {
+      expect(visible(undefined, featureEnabled)).toEqual(['credentials']);
+      expect(visible('workloadIdentityFederation', featureEnabled)).toEqual([
+        'authMethod',
+        'credentials',
+      ]);
+    });
+    expect(visible('serviceAccountKey', true)).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation', true)).toEqual(['authMethod', ...wifKeys]);
+  });
+});
+
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 
@@ -2591,7 +2653,124 @@ describe('Account Definition validation tests', () => {
       },
       expected: '["displayOptions.deprecationLabel must be string"]',
     },
+    ...(['deprecationBannerMessage', 'deprecationBannerDescription'] as const).map((field) => ({
+      description: `displayOptions.${field} wrong type`,
+      input: {
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: 'Use a supported account.',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+          [field]: 123,
+        },
+      },
+      expected: `["displayOptions.${field} must be string"]`,
+    })),
   ];
+
+  it('accepts Salesforce legacy OAuth banner copy without changing the account picker label', async () => {
+    const account = await getAccountDefinitionConfig(
+      'salesforce_oauth',
+      'salesforce_oauth',
+      'destinations',
+    );
+    expect(account.name).toBe('DESTINATION_SALESFORCE_OAUTH');
+    expect(account.displayOptions).toEqual({
+      deprecated: true,
+      deprecationLabel: "Create a new account using the 'OAuth (ECA)' option.",
+      deprecationBannerMessage:
+        'Action required: Replace your Salesforce OAuth account before 28 Feb 2027',
+      deprecationBannerDescription:
+        "This destination uses the legacy Salesforce OAuth account type, which is deprecated and can no longer be re-authorized. It is scheduled to be retired on 28 Feb 2027. Use Switch account to connect a new account with the 'OAuth (ECA)' option.",
+    });
+    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
+  });
+
+  it.each([
+    {
+      field: 'deprecationBannerMessage',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerDescription: 'Switch to a supported account.',
+      },
+    },
+    {
+      field: 'deprecationBannerDescription',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerMessage: 'Replace this account',
+      },
+    },
+  ])('rejects deprecated accounts missing $field', async ({ field, displayOptions }) => {
+    await expectValidationError(
+      validateAccountDefinitions({ ...getMinimalAccountDefinition(), displayOptions }),
+      `must have required property '${field}'`,
+      false,
+    );
+  });
+
+  it.each(['deprecationBannerMessage', 'deprecationBannerDescription'] as const)(
+    'rejects deprecated accounts with empty %s',
+    async (field) => {
+      await expectValidationError(
+        validateAccountDefinitions({
+          ...getMinimalAccountDefinition(),
+          displayOptions: {
+            deprecated: true,
+            deprecationLabel: 'Use a supported account.',
+            deprecationBannerMessage: 'Replace this account',
+            deprecationBannerDescription: 'Switch to a supported account.',
+            [field]: '',
+          },
+        }),
+        `displayOptions.${field} must NOT have fewer than 1 characters`,
+        false,
+      );
+    },
+  );
+
+  it('rejects deprecated accounts missing deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      "must have required property 'deprecationLabel'",
+      false,
+    );
+  });
+
+  it('rejects deprecated accounts with an empty deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: '',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      'displayOptions.deprecationLabel must NOT have fewer than 1 characters',
+      false,
+    );
+  });
+
+  it('accepts nondeprecated accounts without deprecation copy', async () => {
+    await expect(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: { deprecated: false },
+      }),
+    ).resolves.toBe(true);
+  });
 
   it.each(malformedAccountDefConfigs)('$description', async (testCase) => {
     await expect(validateAccountDefinitions(testCase.input)).rejects.toThrow(
