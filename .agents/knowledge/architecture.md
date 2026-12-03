@@ -183,3 +183,9 @@
 
 - HTTP v2 `eventOverrides` in `src/configurations/destinations/http/schema.json` has an array-level `maxItems: 20` group cap; group-aware cross-group duplicate-event errors belong to config-backend's HTTP custom validator, not a destination-specific branch of the shared integrations-config validator. Do not manufacture group-specific errors for the array cap in this repository.
 - Keep the HTTP v2 top-level config schema open to existing request and mapping keys when adding override validation; closing it to enforce the override shape would reject valid saved configurations.
+
+## INT-7750 — Zendesk Versioned OAuth Config Boundary
+
+- Zendesk's archived `src/configurations/destinations/zendesk/versions/1/` triplet preserves the existing v1 definition, including provider-less legacy consent rows; its archived `db-config.json` declares `status: supported`. The current root triplet is v2 and replaces destination-form `email`, `apiToken`, and `domain` with a required `rudderAccountId` referring to the Zendesk OAuth account.
+- The closed v2 root `schema.json` retains the other v1 persisted settings and their validation, including `sourceName`, the four existing toggles, `connectionMode`, `consentManagement`, `oneTrustCookieCategories`, and `ketchConsentPurposes`. Later review superseded the provider-less v2 consent assumption: v2 requires `provider` in each consent row, while the archived v1 schema still accepts provider-less rows. Do not allow old inline auth fields in v2 solely to accommodate migration; the external v1→v2 migration must supply the account reference while preserving the other settings.
+- Gate both the current v2 destination at `options.hidden.gate` and its Zendesk OAuth account at `displayOptions.hidden.gate` with `AMP_enable-zendesk-v2-destination` using a hide-when-false flag. Leave the archived v1 definition ungated so existing v1 availability is independent of the v2 rollout.

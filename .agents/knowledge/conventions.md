@@ -434,6 +434,10 @@
 - Preserve the legacy string regexes for Zendesk persisted fields and its cloud-only connection modes when migrating the form. Zendesk v1 retains destination-form token credentials; do not introduce account-picker fields into this version.
 - In `ui-config.json` `consentSettingsTemplate`, represent `consents` with a `tagInput` using `tagKey: "consent"` to retain the saved array-of-`{consent: string}` shape; keep provider required in the UI as in the legacy form. In `schema.json`, omit `items.required` for legacy rows without a provider, but exclude the empty string from every provider enum so an explicitly blank provider is invalid.
 
+## INT-7750 — Zendesk OAuth Subdomain Validation
+
+- In the Zendesk OAuth account `src/configurations/destinations/zendesk/accounts/` schema, validate the `subdomain` option as a single DNS label with `^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`. Reject full `.zendesk.com` hosts, URLs, dots, whitespace, and leading or trailing hyphens; the account schema, not just the UI, owns this constraint.
+
 ## INT-7775 — Account Definition Deprecation Banner Copy
 
 - `src/schemas/account/account-db-config-schema.json` requires non-empty string `displayOptions.deprecationLabel`, `deprecationBannerMessage`, and `deprecationBannerDescription` when `deprecated` is true. Nondeprecated accounts may omit all three. Do not assign schema defaults; reject missing, empty, or non-string deprecation copy on deprecated definitions.

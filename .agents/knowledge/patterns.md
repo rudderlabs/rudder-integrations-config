@@ -153,6 +153,10 @@
 - Array-item schemas cannot reference the root `format`, so HTTP v2's FORM-only rejection of `eventOverrides[].maxBatchSize` lives in a root `configSchema.allOf` if/then in `src/configurations/destinations/http/schema.json`. A persisted top-level FORM `maxBatchSize` stays accepted for compatibility.
 - The `httpEventOverrides` UI widget is keyless, so there is no nested `maxBatchSize` field to gate with `preRequisites`; keep the widget available for FORM and enforce in the schema.
 
+## INT-7750 — Zendesk Required Account Reference Without Generator Drift
+
+- For Zendesk v2, `scripts/schemaGenerator.py::generate_schema_for_account_management_input` generates only `{ "type": "string" }` for the root `rudderAccountId` property. Keep that generated property shape and put the nonempty, at-most-100-character constraint (`^.{1,100}$`) in a root `allOf.properties.rudderAccountId` constraint in `src/configurations/destinations/zendesk/schema.json`. Adding the pattern directly to the root property prompts a generator warning; dropping the bound accepts blank linked-account IDs.
+
 ## INT-7775 — Strict Ajv Conditional Required Properties
 
 - In `src/schemas/account/account-db-config-schema.json`, the `displayOptions` `if`/`then` rule requiring banner fields for deprecated accounts must also declare those fields under `then.properties`: the repository's strict Ajv compilation rejects `then.required` keys absent from that same subschema (`strictRequired`). Boolean `true` entries in `then.properties` satisfy this without duplicating the string and `minLength: 1` constraints already declared in `displayOptions.properties`.

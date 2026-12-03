@@ -156,6 +156,11 @@
 
 - Keep the Google Ads Offline Conversions `customerId` nested account picker note aligned with the shared GAEC and GARL picker guidance: customers may select a manager or descendant account; selecting a top-level account clears the login customer ID, while selecting a descendant uses the top-level account as the login customer ID.
 
+## INT-7750 — Zendesk V2 Consent Review Guidance
+
+- Latest reviewer direction supersedes the earlier provider-less v2 compatibility assumption: keep `consentSettingsTemplate.rowFields.provider` required in the Zendesk v2 form and allow the standard schema generator to emit `items.required: ["provider"]` for each source's v2 consent rows. Production review found that existing Zendesk consent rows all have providers; the archived v1 definition remains unchanged.
+- V2 validation fixtures should reject both omitted and explicitly blank consent providers. Do not add `requiredInSchema` to the shared `scripts/schemaGenerator.py`, `CONVENTIONS.md`, or fixtures; `npm run check:schema:destination zendesk` should emit no consent-provider drift warning.
+
 ## INT-7775 — Salesforce OAuth Deprecation Banner Review Guidance
 
 - In the legacy Salesforce OAuth account definition's banner, describe the current inability to re-authorize and say retirement is scheduled for 28 Feb 2027; do not claim the account stops working on that date, because the planned retirement may move.
