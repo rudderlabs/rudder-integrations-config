@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.199.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.198.0...v1.199.0) (2026-12-04)
+
+
+### Features
+
+* **googlepubsub:** add gated workload identity federation config ([#2927](https://github.com/rudderlabs/rudder-integrations-config/issues/2927)) ([ec3acf4](https://github.com/rudderlabs/rudder-integrations-config/commit/ec3acf41e4456b81b4cc5cbdfef541639a3359d9))
+* promote Iterable Audience and Pinterest Audience to GA ([#2938](https://github.com/rudderlabs/rudder-integrations-config/issues/2938)) ([bc7fc53](https://github.com/rudderlabs/rudder-integrations-config/commit/bc7fc5354414322d1514c04e9a37dbc4b0428723))
+* **zendesk:** prepare oauth-backed destination v2 ([#2925](https://github.com/rudderlabs/rudder-integrations-config/issues/2925)) ([39119b0](https://github.com/rudderlabs/rudder-integrations-config/commit/39119b027794c548b5c3982dffed3ea8867d87bf))
+
+
+### Miscellaneous
+
+* accept prefixed loops api keys ([#2934](https://github.com/rudderlabs/rudder-integrations-config/issues/2934)) ([b589419](https://github.com/rudderlabs/rudder-integrations-config/commit/b589419d66b3e90ed5ab77caa8b8980036f6e09e))
+* **accoil_analytics:** hide and deprecate Accoil Analytics destination ([#2937](https://github.com/rudderlabs/rudder-integrations-config/issues/2937)) ([d4f2170](https://github.com/rudderlabs/rudder-integrations-config/commit/d4f21701988e20d4cbefdaadf24b65a88a25ccaa))
+* **deps-dev:** bump terser from 5.31.6 to 5.51.4 ([#2933](https://github.com/rudderlabs/rudder-integrations-config/issues/2933)) ([977e315](https://github.com/rudderlabs/rudder-integrations-config/commit/977e3159f9e4955b3d197b1afb92f4297f88dfc5))
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#2921](https://github.com/rudderlabs/rudder-integrations-config/issues/2921)) ([899d72f](https://github.com/rudderlabs/rudder-integrations-config/commit/899d72f7976e0e46738b51cf7cbd08dc3afe3c1a))
+* **deps:** bump glob from 14.0.2 to 14.0.6 ([#2929](https://github.com/rudderlabs/rudder-integrations-config/issues/2929)) ([08ee03e](https://github.com/rudderlabs/rudder-integrations-config/commit/08ee03e7333aba04399f6f7c9716541cc849975d))
+* **deps:** bump minimatch from 11.0.4 to 11.0.10 ([#2930](https://github.com/rudderlabs/rudder-integrations-config/issues/2930)) ([b611b56](https://github.com/rudderlabs/rudder-integrations-config/commit/b611b563ab0d6131f56911f6d8231022c83dc934))
+* **deps:** bump slackapi/slack-github-action from 4.0.0 to 4.1.0 ([#2920](https://github.com/rudderlabs/rudder-integrations-config/issues/2920)) ([869bb7a](https://github.com/rudderlabs/rudder-integrations-config/commit/869bb7ad6eecf16fe198361cc00bda179a21ec1d))
+* **deps:** bump step-security/harden-runner from 2.22.3 to 2.23.0 ([#2919](https://github.com/rudderlabs/rudder-integrations-config/issues/2919)) ([ef85142](https://github.com/rudderlabs/rudder-integrations-config/commit/ef85142b85730229355cd471bc05d6a9e95d387e))
+* **deps:** bump trufflesecurity/trufflehog from 38999f88bed87fce0861ac313cbca06267b439c7 to e32e7455a7cade3bf7e5d8497476e8598553ebea ([#2936](https://github.com/rudderlabs/rudder-integrations-config/issues/2936)) ([01c8eca](https://github.com/rudderlabs/rudder-integrations-config/commit/01c8ecac1fbbc4ed92bed13e1f66b41cfd6e54be))
+
 ## [1.198.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.197.0...v1.198.0) (2026-12-02)
 
 
