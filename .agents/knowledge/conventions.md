@@ -449,3 +449,7 @@
 - In `src/configurations/destinations/googlepubsub/schema.json`, keep `credentials` as a root property but require it conditionally for explicit `serviceAccountKey` and omitted `authMethod`; require project number, pool ID and provider ID instead for WIF. Do not make credentials unconditionally required or add legacy `preRequisiteField` alongside unified `preRequisites` to appease schema generation: the former rejects keyless WIF, and the latter moves the credential property into generated conditionals.
 - In `test/data/validation/destinations/googlepubsub.json`, retain distinct missing-credential cases for explicit key mode and omitted `authMethod` even though their validation errors match; they pin separate backward-compatibility branches. Test the prerequisite metadata shape as well as on/off visibility in the destination UI test in `test/validation.test.ts`.
 - Pub/Sub's hand-maintained WIF `if`/`then`/`else` schema uses branch-local `errorMessage` strings; with this AJV configuration, missing-field validation still emits an additional raw `must match then/else schema` error. Fixture assertions should cover the complete emitted error array rather than removing the conditional validation.
+
+## SFTP Source Public Beta Visibility
+
+- SFTP source is a public beta: keep `src/configurations/sources/sftp/db-config.json` `options.isBeta: true` (and its other options), but omit `options.hidden` so all workspaces see the source without `AMP_enable-sftp-source`. Do not remove the Beta badge as if this were GA.
