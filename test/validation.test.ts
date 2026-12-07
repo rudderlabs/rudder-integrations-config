@@ -1686,6 +1686,51 @@ describe('Account Definition validation tests', () => {
     });
   });
 
+  describe('Everflow Postback account options', () => {
+    const { optionsSchema } = getAccountDefinitionSchema(
+      'everflow',
+      'everflow_postback',
+      'destinations',
+    );
+    const cases = getIntegrationData('everflow-postback', 'accounts');
+
+    it('keeps Advertiser ID optional and available to the destination without making it a secret', async () => {
+      const account = await getAccountDefinitionConfig(
+        'everflow',
+        'everflow_postback',
+        'destinations',
+      );
+      const destination = await getDestinationDefinitionConfig('everflow');
+      const ui = readJson(
+        'src/configurations/destinations/everflow/accounts/everflow_postback/ui-config.json',
+      ).uiConfig;
+      expect(account.config.optionFields).toEqual(Object.keys(optionsSchema.properties));
+      expect(optionsSchema.required).not.toContain('advertiserId');
+      expect(destination.config.destConfig.defaultConfig).toContain('advertiserId');
+      expect(account.config.secretFields).not.toContain('advertiserId');
+      expect(destination.config.secretKeys).not.toContain('advertiserId');
+      expect(ui.description).toContain('Global Postback URL');
+      expect(ui.form.fields).toContainEqual(
+        expect.objectContaining({
+          label: 'Advertiser ID',
+          key: ['options', 'advertiserId'],
+          optional: true,
+          note: expect.stringContaining('Advertisers → [Advertiser]'),
+        }),
+      );
+    });
+
+    cases.forEach((td: Record<string, unknown>) => {
+      it(`${td.testTitle}`, () => {
+        const validate = compileAccountSchemaWithErrorMessages(optionsSchema);
+        expect(validate(td.options)).toBe(td.result);
+        if (td.result === false) {
+          expect(validate.errors?.map((error) => error.message)).toEqual(td.err);
+        }
+      });
+    });
+  });
+
   describe('Zendesk OAuth account options', () => {
     const account = getAccountDefinitionSchema('zendesk', 'zendesk_oauth', 'destinations');
     const validate = compileAccountSchemaWithErrorMessages(account.optionsSchema);
