@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.200.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.199.0...v1.200.0) (2026-12-08)
+
+
+### Features
+
+* **sftp:** make source public beta ([#2940](https://github.com/rudderlabs/rudder-integrations-config/issues/2940)) ([0a18a29](https://github.com/rudderlabs/rudder-integrations-config/commit/0a18a29cd9566bd8224eec1165cbfc681b42cb26))
+* **topsort:** allow Promotion Viewed and Promotion Clicked in event mapping ([#2943](https://github.com/rudderlabs/rudder-integrations-config/issues/2943)) ([f7be2d4](https://github.com/rudderlabs/rudder-integrations-config/commit/f7be2d4a1682978d08e434ea82efc724cbf08035))
+
+
+### Bug Fixes
+
+* **ci:** validate every changed file, and only generator inputs ([#2892](https://github.com/rudderlabs/rudder-integrations-config/issues/2892)) ([8b1a2ad](https://github.com/rudderlabs/rudder-integrations-config/commit/8b1a2ad6d0519839dd3720f3af3c852e0d2f6973))
+* **googleads:** remove sdk base URL default [INT-7811] ([#2944](https://github.com/rudderlabs/rudder-integrations-config/issues/2944)) ([2556576](https://github.com/rudderlabs/rudder-integrations-config/commit/2556576968df9efce24c4108ab9b96fc0e4bee45))
+
 ## [1.199.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.198.0...v1.199.0) (2026-12-04)
 
 
