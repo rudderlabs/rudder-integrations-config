@@ -603,13 +603,17 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
     });
     expect(byValue.authMethod.preRequisites).toBeUndefined();
     expect(byValue.credentials).toMatchObject({ required: true, secret: true });
-    expect(byValue.credentials.preRequisites).toEqual({
-      fields: [{ configKey: 'authMethod', value: 'serviceAccountKey' }],
-    });
+    // preRequisiteField (not preRequisites.fields) so the schema generator emits the
+    // conditional allOf that schema.json contains.
+    expect(byValue.credentials.preRequisites).toBeUndefined();
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
     wifKeys.forEach((key) => {
-      expect(byValue[key].preRequisites).toEqual({
-        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
-      });
+      expect(byValue[key].preRequisites).toBeUndefined();
+      expect(byValue[key].preRequisiteField).toEqual([
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
     });
     expect(JSON.stringify(fields)).not.toContain('AMP_enable-googlepubsub');
     expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
@@ -619,11 +623,10 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
     expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
     const visible = (authMethod: string) =>
       ['authMethod', 'credentials', ...wifKeys].filter((key) =>
-        isFieldVisible(byValue[key], {
-          featureFlag: 'unused',
-          featureEnabled: undefined,
-          config: { authMethod },
-        }),
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: string }) =>
+            ({ authMethod }[name] === selectedValue),
+        ),
       );
     expect(visible('serviceAccountKey')).toEqual(['authMethod', 'credentials']);
     expect(visible('workloadIdentityFederation')).toEqual(['authMethod', ...wifKeys]);
