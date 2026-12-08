@@ -9,6 +9,10 @@ changed_files="$*"
 exit_code=0
 last_directory=""
 for file in $changed_files; do
+    case "${file##*/}" in
+        db-config.json|ui-config.json|schema.json) ;;
+        *) continue ;;
+    esac
     directory=$(dirname "${file}")
     parent_directory=$(dirname "${directory}")
     if [[ "$parent_directory" == "src/configurations/destinations" || "$parent_directory" == "src/configurations/sources" ]]; then
