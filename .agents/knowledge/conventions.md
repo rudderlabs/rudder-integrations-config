@@ -453,3 +453,7 @@
 ## SFTP Source Public Beta Visibility
 
 - SFTP source is a public beta: keep `src/configurations/sources/sftp/db-config.json` `options.isBeta: true` (and its other options), but omit `options.hidden` so all workspaces see the source without `AMP_enable-sftp-source`. Do not remove the Beta badge as if this were GA.
+
+## INT-7804 — Everflow Postback URL Copy Consistency
+
+- Keep the Everflow Postback account card description in `src/configurations/destinations/everflow/accounts/everflow_postback/ui-config.json` consistent with its field guidance, Network ID instructions, and URL-schema error: they identify the Global Postback URL. Avoid describing the card as Advertiser S2S while the other setup instructions direct customers to Global Postback; use consistent wording in the corresponding documentation.
