@@ -3576,7 +3576,7 @@ describe('HS_AUDIENCE destination definition', () => {
       secretKeys: ['accessToken'],
     });
     expect(destDefConfig.options).toMatchObject({
-      isBeta: true,
+      isBeta: false,
       icon: 'hubspot',
     });
   });
