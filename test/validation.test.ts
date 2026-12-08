@@ -585,64 +585,51 @@ describe('Validation Tests', () => {
 });
 
 describe('Google Cloud Pub/Sub destination UI config', () => {
-  it('gates WIF fields while retaining credentials when the flag is off', () => {
+  it('shows credentials or WIF fields based on the authentication method alone', () => {
     const { fields } = readJson('src/configurations/destinations/googlepubsub/ui-config.json')
       .uiConfig[0];
     const byValue = Object.fromEntries(
       fields.map((field: { value: string }) => [field.value, field]),
     );
-    const featureFlag = 'AMP_enable-googlepubsub-workload-identity-federation';
     const wifKeys = [
       'workloadIdentityProjectNumber',
       'workloadIdentityPoolId',
       'workloadIdentityProviderId',
       'workloadIdentityTargetServiceAccount',
     ];
-    expect(byValue.authMethod).toMatchObject({
-      defaultOption: { value: 'serviceAccountKey' },
-      preRequisites: {
-        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
-        featureFlags: [{ configKey: featureFlag, value: true }],
-        prerequisitesCondition: 'or',
-      },
+    expect(byValue.authMethod.defaultOption).toEqual({
+      name: 'Service Account Key',
+      value: 'serviceAccountKey',
     });
-    expect(byValue.credentials).toMatchObject({
-      required: true,
-      secret: true,
-      preRequisites: {
-        fields: [{ configKey: 'authMethod', value: 'serviceAccountKey' }],
-        featureFlags: [{ configKey: featureFlag }],
-        prerequisitesCondition: 'or',
-      },
-    });
+    expect(byValue.authMethod.preRequisites).toBeUndefined();
+    expect(byValue.credentials).toMatchObject({ required: true, secret: true });
+    // preRequisiteField (not preRequisites.fields) so the schema generator emits the
+    // conditional allOf that schema.json contains.
+    expect(byValue.credentials.preRequisites).toBeUndefined();
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
     wifKeys.forEach((key) => {
-      expect(byValue[key].preRequisites).toEqual({
-        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
-        featureFlags: [{ configKey: featureFlag, value: true }],
-      });
+      expect(byValue[key].preRequisites).toBeUndefined();
+      expect(byValue[key].preRequisiteField).toEqual([
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
     });
+    expect(JSON.stringify(fields)).not.toContain('AMP_enable-googlepubsub');
     expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
     expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
       'assumed-role/data-plane-service-account/<workspaceID>',
     );
     expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
-    const visible = (authMethod: string | undefined, featureEnabled: boolean | undefined) =>
+    const visible = (authMethod: string) =>
       ['authMethod', 'credentials', ...wifKeys].filter((key) =>
-        isFieldVisible(byValue[key], {
-          featureFlag,
-          featureEnabled,
-          config: { authMethod },
-        }),
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: string }) =>
+            ({ authMethod }[name] === selectedValue),
+        ),
       );
-    [undefined, false].forEach((featureEnabled) => {
-      expect(visible(undefined, featureEnabled)).toEqual(['credentials']);
-      expect(visible('workloadIdentityFederation', featureEnabled)).toEqual([
-        'authMethod',
-        'credentials',
-      ]);
-    });
-    expect(visible('serviceAccountKey', true)).toEqual(['authMethod', 'credentials']);
-    expect(visible('workloadIdentityFederation', true)).toEqual(['authMethod', ...wifKeys]);
+    expect(visible('serviceAccountKey')).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation')).toEqual(['authMethod', ...wifKeys]);
   });
 });
 
