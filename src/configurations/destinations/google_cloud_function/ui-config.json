@@ -19,11 +19,42 @@
           "default": true
         },
         {
+          "type": "singleSelect",
+          "label": "Authentication Method",
+          "value": "authMethod",
+          "options": [
+            {
+              "name": "Service Account Key",
+              "value": "serviceAccountKey"
+            },
+            {
+              "name": "Workload Identity Federation",
+              "value": "workloadIdentityFederation"
+            }
+          ],
+          "defaultOption": {
+            "name": "Service Account Key",
+            "value": "serviceAccountKey"
+          },
+          "required": false,
+          "footerNote": "Choose how RudderStack authenticates to your Google Cloud Function",
+          "preRequisiteField": [
+            {
+              "name": "requireAuthentication",
+              "selectedValue": true
+            }
+          ]
+        },
+        {
           "type": "textareaInput",
           "preRequisiteField": [
             {
               "name": "requireAuthentication",
               "selectedValue": true
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "serviceAccountKey"
             }
           ],
           "label": "Credentials",
@@ -32,6 +63,84 @@
           "regex": ".*",
           "required": true,
           "footerNote": "The credentials JSON is used by the client library to access the Google Cloud Function API"
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Pool Project Number",
+          "value": "workloadIdentityProjectNumber",
+          "regex": "^[0-9]{1,20}$",
+          "regexErrorMessage": "Enter a project number using digits only",
+          "placeholder": "e.g: 123456789012",
+          "required": true,
+          "footerNote": "Only service account impersonation is supported, because Cloud Run functions accept only ID tokens. Workload Identity Federation authenticates through a pool in your GCP project. Scope the impersonation grant to assumed-role/data-plane-service-account/<workspaceID> (replace <workspaceID> with your RudderStack workspace ID), not the whole role. Enable the IAM Service Account Credentials API, so no key is stored",
+          "preRequisiteField": [
+            {
+              "name": "requireAuthentication",
+              "selectedValue": true
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Pool ID",
+          "value": "workloadIdentityPoolId",
+          "regex": "^(?!gcp-)[a-z0-9-]{4,32}$",
+          "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
+          "placeholder": "e.g: rudderstack-pool",
+          "required": true,
+          "preRequisiteField": [
+            {
+              "name": "requireAuthentication",
+              "selectedValue": true
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Provider ID",
+          "value": "workloadIdentityProviderId",
+          "regex": "^(?!gcp-)[a-z0-9-]{4,32}$",
+          "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
+          "placeholder": "e.g: rudderstack-aws",
+          "required": true,
+          "preRequisiteField": [
+            {
+              "name": "requireAuthentication",
+              "selectedValue": true
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Target Service Account",
+          "value": "workloadIdentityTargetServiceAccount",
+          "regex": "^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$",
+          "regexErrorMessage": "Enter a valid Google service account email",
+          "placeholder": "e.g: rudderstack@my-project.iam.gserviceaccount.com",
+          "required": true,
+          "footerNote": "RudderStack impersonates this service account to call your function. Grant it the Cloud Run Invoker role on the function",
+          "preRequisiteField": [
+            {
+              "name": "requireAuthentication",
+              "selectedValue": true
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
         }
       ]
     },

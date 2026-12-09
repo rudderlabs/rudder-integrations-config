@@ -742,5 +742,147 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "Existing destination with authentication and a key, without authMethod",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Service account key authentication",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Service account key authentication without credentials",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "serviceAccountKey"
+    },
+    "result": false,
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "Workload identity federation with service account impersonation",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Workload identity federation without a target service account",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityTargetServiceAccount'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation with an empty target service account",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": ""
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityTargetServiceAccount must match pattern \"^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation without a pool ID",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": false,
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "Workload identity federation with a reserved gcp- pool ID",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation with a non-numeric project number",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "my-project",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityProjectNumber must match pattern \"^[0-9]{1,20}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Authentication method is ignored when authentication is not required",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": false,
+      "authMethod": "workloadIdentityFederation"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Unknown authentication method",
+    "config": {
+      "googleCloudFunctionUrl": "https://us-central1-project.cloudfunctions.net/function-x",
+      "requireAuthentication": true,
+      "authMethod": "oauth",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": false,
+    "err": ["authMethod must be equal to one of the allowed values", " must match \"then\" schema"]
   }
 ]

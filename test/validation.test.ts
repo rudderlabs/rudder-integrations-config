@@ -633,6 +633,65 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
   });
 });
 
+describe('Google Cloud Function destination UI config', () => {
+  it('shows WIF fields only for authenticated functions, with impersonation required', () => {
+    const { fields } = readJson(
+      'src/configurations/destinations/google_cloud_function/ui-config.json',
+    ).uiConfig[0];
+    const byValue = Object.fromEntries(
+      fields.map((field: { value: string }) => [field.value, field]),
+    );
+    const wifKeys = [
+      'workloadIdentityProjectNumber',
+      'workloadIdentityPoolId',
+      'workloadIdentityProviderId',
+      'workloadIdentityTargetServiceAccount',
+    ];
+    const requireAuthentication = { name: 'requireAuthentication', selectedValue: true };
+    expect(byValue.authMethod.defaultOption).toEqual({
+      name: 'Service Account Key',
+      value: 'serviceAccountKey',
+    });
+    expect(byValue.authMethod.preRequisiteField).toEqual([requireAuthentication]);
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      requireAuthentication,
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
+    wifKeys.forEach((key) => {
+      expect(byValue[key].required).toBe(true);
+      expect(byValue[key].preRequisiteField).toEqual([
+        requireAuthentication,
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
+    });
+    // Cloud Run functions accept only ID tokens, which federated identities can't mint.
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'Only service account impersonation is supported',
+    );
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'assumed-role/data-plane-service-account/<workspaceID>',
+    );
+    expect(byValue.workloadIdentityTargetServiceAccount.footerNote).toContain('Cloud Run Invoker');
+    const visible = (config: Record<string, unknown>) =>
+      ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: unknown }) =>
+            config[name] === selectedValue,
+        ),
+      );
+    expect(
+      visible({ requireAuthentication: false, authMethod: 'workloadIdentityFederation' }),
+    ).toEqual([]);
+    expect(visible({ requireAuthentication: true, authMethod: 'serviceAccountKey' })).toEqual([
+      'authMethod',
+      'credentials',
+    ]);
+    expect(
+      visible({ requireAuthentication: true, authMethod: 'workloadIdentityFederation' }),
+    ).toEqual(['authMethod', ...wifKeys]);
+  });
+});
+
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 
