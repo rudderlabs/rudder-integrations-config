@@ -633,6 +633,78 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
   });
 });
 
+describe('Warehouse GCS staging authentication method UI config', () => {
+  type Prerequisite = { name: string; selectedValue: unknown };
+  type Field = { value: string; preRequisiteField?: Prerequisite[]; [key: string]: unknown };
+  const wifKeys = [
+    'workloadIdentityProjectNumber',
+    'workloadIdentityPoolId',
+    'workloadIdentityProviderId',
+    'workloadIdentityTargetServiceAccount',
+  ];
+
+  it.each([
+    ['postgres', 'bucketProvider', 'GCS'],
+    ['snowflake', 'cloudProvider', 'GCP'],
+    ['mssql', 'bucketProvider', 'GCS'],
+    ['clickhouse', 'bucketProvider', 'GCS'],
+    ['deltalake', 'bucketProvider', 'GCS'],
+    ['azure_synapse', 'bucketProvider', 'GCS'],
+  ])(
+    '%s shows credentials or WIF fields only for GCS staging, by authentication method',
+    (destination, providerKey, gcsValue) => {
+      const fields: Field[] = readJson(
+        `src/configurations/destinations/${destination}/ui-config.json`,
+      ).uiConfig.flatMap((group: { fields: Field[] }) => group.fields);
+      const byValue = Object.fromEntries(
+        fields
+          .filter((field) => ['authMethod', 'credentials', ...wifKeys].includes(field.value))
+          .map((field) => [field.value, field]),
+      );
+      const gcsStaging = [
+        { name: providerKey, selectedValue: gcsValue },
+        { name: 'useRudderStorage', selectedValue: false },
+      ];
+      expect(byValue.authMethod.defaultOption).toEqual({
+        name: 'Service Account Key',
+        value: 'serviceAccountKey',
+      });
+      expect(byValue.authMethod.preRequisiteField).toEqual(gcsStaging);
+      expect(byValue.credentials.preRequisiteField).toEqual([
+        ...gcsStaging,
+        { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+      ]);
+      wifKeys.forEach((key) => {
+        expect(byValue[key].preRequisiteField).toEqual([
+          ...gcsStaging,
+          { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+        ]);
+      });
+      expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
+
+      const visible = (config: Record<string, unknown>) =>
+        ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+          (byValue[key].preRequisiteField ?? []).every(
+            ({ name, selectedValue }: Prerequisite) => config[name] === selectedValue,
+          ),
+        );
+      const gcs = { [providerKey]: gcsValue, useRudderStorage: false };
+      expect(visible({ ...gcs, authMethod: 'serviceAccountKey' })).toEqual([
+        'authMethod',
+        'credentials',
+      ]);
+      expect(visible({ ...gcs, authMethod: 'workloadIdentityFederation' })).toEqual([
+        'authMethod',
+        ...wifKeys,
+      ]);
+      expect(visible({ ...gcs, useRudderStorage: true, authMethod: 'serviceAccountKey' })).toEqual(
+        [],
+      );
+      expect(visible({ [providerKey]: 'S3', useRudderStorage: false })).toEqual([]);
+    },
+  );
+});
+
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 

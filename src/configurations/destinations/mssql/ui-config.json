@@ -466,7 +466,25 @@
           "footerNote": "Use this to Grant limited access to Azure Storage resources using shared access signatures (SAS)"
         },
         {
-          "type": "textareaInput",
+          "type": "singleSelect",
+          "label": "Authentication Method",
+          "value": "authMethod",
+          "options": [
+            {
+              "name": "Service Account Key",
+              "value": "serviceAccountKey"
+            },
+            {
+              "name": "Workload Identity Federation",
+              "value": "workloadIdentityFederation"
+            }
+          ],
+          "defaultOption": {
+            "name": "Service Account Key",
+            "value": "serviceAccountKey"
+          },
+          "required": false,
+          "footerNote": "Choose how RudderStack authenticates to your Google Cloud Storage staging bucket",
           "preRequisiteField": [
             {
               "name": "bucketProvider",
@@ -476,6 +494,23 @@
               "name": "useRudderStorage",
               "selectedValue": false
             }
+          ]
+        },
+        {
+          "type": "textareaInput",
+          "preRequisiteField": [
+            {
+              "name": "bucketProvider",
+              "selectedValue": "GCS"
+            },
+            {
+              "name": "useRudderStorage",
+              "selectedValue": false
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "serviceAccountKey"
+            }
           ],
           "label": "Credentials",
           "labelNote": "GCP Service Account credentials JSON for RudderStack to use in loading data into your Google Cloud Storage",
@@ -483,6 +518,100 @@
           "regex": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.*",
           "required": true,
           "footerNote": "Create a service account in your GCP Project for RudderStack with roles of 'storage.objectCreator'"
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Pool Project Number",
+          "value": "workloadIdentityProjectNumber",
+          "regex": "^[0-9]{1,20}$",
+          "regexErrorMessage": "Enter a project number using digits only",
+          "placeholder": "e.g: 123456789012",
+          "required": true,
+          "footerNote": "Workload Identity Federation authenticates through a pool in your GCP project. Scope the GCP trust grant to assumed-role/data-plane-service-account/<workspaceID> (replace <workspaceID> with your RudderStack workspace ID), not the whole role. Grant the federated principal access to the staging bucket. You can optionally impersonate your service account, so no key is stored",
+          "preRequisiteField": [
+            {
+              "name": "bucketProvider",
+              "selectedValue": "GCS"
+            },
+            {
+              "name": "useRudderStorage",
+              "selectedValue": false
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Pool ID",
+          "value": "workloadIdentityPoolId",
+          "regex": "^(?!gcp-)[a-z0-9-]{4,32}$",
+          "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
+          "placeholder": "e.g: rudderstack-pool",
+          "required": true,
+          "preRequisiteField": [
+            {
+              "name": "bucketProvider",
+              "selectedValue": "GCS"
+            },
+            {
+              "name": "useRudderStorage",
+              "selectedValue": false
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Workload Identity Provider ID",
+          "value": "workloadIdentityProviderId",
+          "regex": "^(?!gcp-)[a-z0-9-]{4,32}$",
+          "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
+          "placeholder": "e.g: rudderstack-aws",
+          "required": true,
+          "preRequisiteField": [
+            {
+              "name": "bucketProvider",
+              "selectedValue": "GCS"
+            },
+            {
+              "name": "useRudderStorage",
+              "selectedValue": false
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
+        },
+        {
+          "type": "textInput",
+          "label": "Target Service Account",
+          "value": "workloadIdentityTargetServiceAccount",
+          "regex": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$",
+          "regexErrorMessage": "Enter a valid Google service account email",
+          "placeholder": "e.g: rudderstack@my-project.iam.gserviceaccount.com",
+          "required": false,
+          "footerNote": "Required only for service account impersonation. Leave empty if you use federated identities.",
+          "preRequisiteField": [
+            {
+              "name": "bucketProvider",
+              "selectedValue": "GCS"
+            },
+            {
+              "name": "useRudderStorage",
+              "selectedValue": false
+            },
+            {
+              "name": "authMethod",
+              "selectedValue": "workloadIdentityFederation"
+            }
+          ]
         },
         {
           "type": "textInput",
