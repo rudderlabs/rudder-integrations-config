@@ -453,3 +453,8 @@
 ## SFTP Source Public Beta Visibility
 
 - SFTP source is a public beta: keep `src/configurations/sources/sftp/db-config.json` `options.isBeta: true` (and its other options), but omit `options.hidden` so all workspaces see the source without `AMP_enable-sftp-source`. Do not remove the Beta badge as if this were GA.
+
+## RUD-3694 — MaxCompute Destination Public Beta Visibility
+
+- MaxCompute destination public beta supersedes the earlier INT-7507 destination-gate state: keep `src/configurations/destinations/maxcompute/db-config.json` `options.isBeta: true` and `options.icon: "maxcompute"`, but omit `options.hidden` so destination availability no longer depends on `AMP_enable-maxcompute-destination`.
+- Keep this destination visibility independent of the MaxCompute reverse-ETL source and its account, which remain gated on `AMP_enable-maxcompute-retl-source`; MaxCompute gate assertions in `test/validation.test.ts` concern that source/account, not the destination.
