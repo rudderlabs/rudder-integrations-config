@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.201.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.200.0...v1.201.0) (2026-12-09)
+
+
+### Features
+
+* **maxcompute:** move maxcompute destination to public beta ([#2948](https://github.com/rudderlabs/rudder-integrations-config/issues/2948)) ([646438a](https://github.com/rudderlabs/rudder-integrations-config/commit/646438adff7a549f336dba756d6f190d721e2dc7))
+* promote HubSpot, Braze and Gainsight PX Audience to GA ([#2947](https://github.com/rudderlabs/rudder-integrations-config/issues/2947)) ([9023c99](https://github.com/rudderlabs/rudder-integrations-config/commit/9023c995432077dc65b4a406b37622a639edb10c))
+
+
+### Bug Fixes
+
+* correct klaviyo bulk upload list id note ([#2955](https://github.com/rudderlabs/rudder-integrations-config/issues/2955)) ([1301775](https://github.com/rudderlabs/rudder-integrations-config/commit/13017759c7046503d37d89b6d44b9c1d3a109cd7))
+
+
+### Miscellaneous
+
+* **googlepubsub:** remove workload identity federation feature flag ([#2945](https://github.com/rudderlabs/rudder-integrations-config/issues/2945)) ([9bbd22a](https://github.com/rudderlabs/rudder-integrations-config/commit/9bbd22ae181387a219e3a8d1544974e1a856721e))
+
 ## [1.200.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.199.0...v1.200.0) (2026-12-08)
 
 
