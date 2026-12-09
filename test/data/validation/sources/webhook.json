@@ -1,0 +1,153 @@
+[
+  {
+    "testTitle": "Valid config with no settings (existing sources)",
+    "config": {},
+    "result": true
+  },
+  {
+    "testTitle": "Valid config with only putRequestDetailsInContext",
+    "config": {
+      "putRequestDetailsInContext": true
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Valid config with an empty userIdPath (field cleared)",
+    "config": {
+      "userIdPath": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Valid config with a userIdPath under properties",
+    "config": {
+      "userIdPath": "properties.user_id"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Valid config with a deep userIdPath",
+    "config": {
+      "putRequestDetailsInContext": false,
+      "userIdPath": "properties.data.user-info._id"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Valid config with a single-segment userIdPath",
+    "config": {
+      "userIdPath": "userId"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Invalid userIdPath with an array index in brackets",
+    "config": {
+      "userIdPath": "properties.a[0].user_id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with braces",
+    "config": {
+      "userIdPath": "properties.a{0}.user_id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with a numeric segment",
+    "config": {
+      "userIdPath": "properties.items.0.id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with a leading dot",
+    "config": {
+      "userIdPath": ".properties.user_id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with a trailing dot",
+    "config": {
+      "userIdPath": "properties.user_id."
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with consecutive dots",
+    "config": {
+      "userIdPath": "properties..user_id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with spaces",
+    "config": {
+      "userIdPath": "properties.user id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath that is only whitespace",
+    "config": {
+      "userIdPath": " "
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with JSONPath syntax",
+    "config": {
+      "userIdPath": "$.properties.user_id"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with more than 10 segments",
+    "config": {
+      "userIdPath": "a.a.a.a.a.a.a.a.a.a.a"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  },
+  {
+    "testTitle": "Invalid userIdPath with a segment over 50 characters",
+    "config": {
+      "userIdPath": "properties.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": false,
+    "err": [
+      "userIdPath must match pattern \"^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$\""
+    ]
+  }
+]

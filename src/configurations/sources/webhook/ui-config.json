@@ -9,6 +9,16 @@
           "value": "putRequestDetailsInContext",
           "default": false,
           "footerNote": "If enabled, the source request details (headers, query_parameters, etc.) will be added to the rudder event context"
+        },
+        {
+          "type": "textInput",
+          "label": "User ID field path",
+          "value": "userIdPath",
+          "regex": "^$|^[A-Za-z_][A-Za-z0-9_-]{0,49}(\\.[A-Za-z_][A-Za-z0-9_-]{0,49}){0,9}$",
+          "regexErrorMessage": "Enter a path such as properties.user_id",
+          "required": false,
+          "placeholder": "e.g. properties.user_id",
+          "footerNote": "Dot path in the RudderStack event (the request body is under properties) whose value is set as userId. Set it so users are counted correctly for MTU; transformations run after MTU is counted."
         }
       ]
     }
