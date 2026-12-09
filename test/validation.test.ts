@@ -633,6 +633,69 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
   });
 });
 
+describe.each([
+  ['gcs', false],
+  ['gcs_datalake', true],
+])('%s destination UI config', (dest, credentialsRequired) => {
+  it('shows credentials or WIF fields based on the authentication method alone', () => {
+    const fields = readJson(`src/configurations/destinations/${dest}/ui-config.json`).uiConfig.find(
+      (section: { fields?: { value: string }[] }) =>
+        section.fields?.some((field) => field.value === 'credentials'),
+    ).fields;
+    const byValue = Object.fromEntries(
+      fields.map((field: { value: string }) => [field.value, field]),
+    );
+    const wifKeys = [
+      'workloadIdentityProjectNumber',
+      'workloadIdentityPoolId',
+      'workloadIdentityProviderId',
+      'workloadIdentityTargetServiceAccount',
+    ];
+    expect(byValue.authMethod.defaultOption).toEqual({
+      name: 'Service Account Key',
+      value: 'serviceAccountKey',
+    });
+    // Unchanged from before WIF: GCS allows an empty key (the data plane's default credentials).
+    expect(byValue.credentials.required).toBe(credentialsRequired);
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
+    wifKeys.forEach((key) => {
+      expect(byValue[key].preRequisiteField).toEqual([
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
+    });
+    expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'assumed-role/data-plane-service-account/<workspaceID>',
+    );
+    const visible = (authMethod: string) =>
+      ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: string }) =>
+            ({ authMethod }[name] === selectedValue),
+        ),
+      );
+    expect(visible('serviceAccountKey')).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation')).toEqual(['authMethod', ...wifKeys]);
+  });
+
+  it('saves the authentication method and WIF fields', () => {
+    const { defaultConfig } = readJson(`src/configurations/destinations/${dest}/db-config.json`)
+      .config.destConfig;
+    expect(defaultConfig).toEqual(
+      expect.arrayContaining([
+        'credentials',
+        'authMethod',
+        'workloadIdentityProjectNumber',
+        'workloadIdentityPoolId',
+        'workloadIdentityProviderId',
+        'workloadIdentityTargetServiceAccount',
+      ]),
+    );
+  });
+});
+
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 
