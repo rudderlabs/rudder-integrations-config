@@ -773,5 +773,164 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "Explicit service account key authentication",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Explicit key authentication without credentials uses the data plane's default credentials",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "serviceAccountKey"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Workload identity federation with federated identities needs no credentials",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Workload identity federation with service account impersonation",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Workload identity federation with an empty target service account",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Workload identity federation requires the pool ID",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "Workload identity federation requires the provider ID",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityProviderId'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation requires the project number",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityProjectNumber'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation rejects a non-numeric project number",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "my-project",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityProjectNumber must match pattern \"^[0-9]{1,20}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation rejects a pool ID starting with gcp-",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Workload identity federation rejects an invalid target service account",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "not-an-email"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityTargetServiceAccount must match pattern \"^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Rejects an unknown authentication method",
+    "config": {
+      "bucketName": "event-logs",
+      "prefix": "rudder",
+      "authMethod": "apiKey",
+      "credentials": "{}"
+    },
+    "result": false,
+    "err": ["authMethod must be equal to one of the allowed values"]
   }
 ]

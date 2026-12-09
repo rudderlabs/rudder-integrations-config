@@ -1,7 +1,7 @@
 {
   "configSchema": {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "required": ["bucketName", "credentials"],
+    "required": ["bucketName"],
     "type": "object",
     "properties": {
       "bucketName": {
@@ -49,10 +49,6 @@
         ],
         "default": "2006/01/02/15"
       },
-      "credentials": {
-        "type": "string",
-        "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.*"
-      },
       "syncFrequency": {
         "type": "string",
         "enum": ["5", "10", "15", "30", "60", "180", "360", "720", "1440"],
@@ -60,18 +56,6 @@
       },
       "syncStartAt": {
         "type": "string"
-      },
-      "allowUsersContextTraits": {
-        "type": "boolean",
-        "description": "Internal, immutable flag retained for backward compatibility. When false, context.traits.* fields are not promoted to top-level traits; they are stored only as context_traits_*.",
-        "default": false,
-        "rs-immutable": true
-      },
-      "underscoreDivideNumbers": {
-        "type": "boolean",
-        "description": "Internal, immutable flag retained for backward compatibility. When false, numeric suffixes in column names are preserved; for example v3 remains v3 instead of being split into v_3.",
-        "default": false,
-        "rs-immutable": true
       },
       "oneTrustCookieCategories": {
         "type": "object",
@@ -255,7 +239,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -304,7 +289,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -353,7 +339,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -402,7 +389,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -451,7 +439,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -500,7 +489,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -549,7 +539,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -598,7 +589,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -647,7 +639,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -696,7 +689,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -745,7 +739,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -794,7 +789,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -843,7 +839,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -1045,7 +1042,80 @@
             }
           }
         }
+      },
+      "authMethod": {
+        "type": "string",
+        "enum": ["serviceAccountKey", "workloadIdentityFederation"],
+        "default": "serviceAccountKey"
+      },
+      "allowUsersContextTraits": {
+        "type": "boolean",
+        "description": "Internal, immutable flag retained for backward compatibility. When false, context.traits.* fields are not promoted to top-level traits; they are stored only as context_traits_*.",
+        "default": false,
+        "rs-immutable": true
+      },
+      "underscoreDivideNumbers": {
+        "type": "boolean",
+        "description": "Internal, immutable flag retained for backward compatibility. When false, numeric suffixes in column names are preserved; for example v3 remains v3 instead of being split into v_3.",
+        "default": false,
+        "rs-immutable": true
       }
-    }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "authMethod": {
+              "const": "serviceAccountKey"
+            }
+          },
+          "required": ["authMethod"]
+        },
+        "then": {
+          "properties": {
+            "credentials": {
+              "type": "string",
+              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.*"
+            }
+          },
+          "required": ["credentials"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "authMethod": {
+              "const": "workloadIdentityFederation"
+            }
+          },
+          "required": ["authMethod"]
+        },
+        "then": {
+          "properties": {
+            "workloadIdentityProjectNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "workloadIdentityPoolId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityProviderId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityTargetServiceAccount": {
+              "type": "string",
+              "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+            }
+          },
+          "required": [
+            "workloadIdentityProjectNumber",
+            "workloadIdentityPoolId",
+            "workloadIdentityProviderId"
+          ]
+        }
+      }
+    ]
   }
 }
