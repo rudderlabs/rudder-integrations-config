@@ -43,14 +43,13 @@
     "err": ["project must match pattern \"^(.{1,100})$\""]
   },
   {
-    "testTitle": "With empty credentials",
+    "testTitle": "With empty credentials and no authMethod (existing destinations always store credentials)",
     "config": {
       "project": "my-sample-project-19XX23",
       "namespace": "RUDDER_NAMESPACE",
       "credentials": ""
     },
-    "result": false,
-    "err": ["credentials must match pattern \".+\""]
+    "result": true
   },
   {
     "testTitle": "Without project",
@@ -71,13 +70,154 @@
     "err": [" must have required property 'namespace'"]
   },
   {
-    "testTitle": "Without credentials",
+    "testTitle": "Without authMethod or credentials (existing destinations always store credentials)",
     "config": {
       "project": "my-sample-project-19XX23",
       "namespace": "RUDDER_NAMESPACE"
     },
+    "result": true
+  },
+  {
+    "testTitle": "Explicit service account key authentication",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Explicit key authentication requires credentials",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "serviceAccountKey"
+    },
     "result": false,
-    "err": [" must have required property 'credentials'"]
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "WIF with federated identities",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF with service account impersonation",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF missing its pool ID",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "WIF with a project ID instead of a project number",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "my-project",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityProjectNumber must match pattern \"^[0-9]{1,20}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF with an invalid pool ID",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-invalid",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF with an invalid target service account",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "not-an-email"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityTargetServiceAccount must match pattern \"^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Switching from WIF to a key allows retained empty WIF fields",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}",
+      "workloadIdentityPoolId": "",
+      "workloadIdentityProviderId": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Switching from a key to WIF allows retained credentials",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Invalid authentication method",
+    "config": {
+      "project": "my-project",
+      "namespace": "rudder_namespace",
+      "authMethod": "apiKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": false,
+    "err": ["authMethod must be equal to one of the allowed values"]
   },
   {
     "testTitle": "With invalid namespace (reserved pg_ prefix)",
