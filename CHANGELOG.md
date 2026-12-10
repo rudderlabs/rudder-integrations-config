@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.201.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.201.0...v1.201.1) (2026-12-10)
+
+
+### Miscellaneous
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#2957](https://github.com/rudderlabs/rudder-integrations-config/issues/2957)) ([cc84ea3](https://github.com/rudderlabs/rudder-integrations-config/commit/cc84ea37f461b9df8aff7060c86d8ecab1d36cfe))
+* **deps:** bump step-security/harden-runner from 2.23.0 to 2.24.0 ([#2958](https://github.com/rudderlabs/rudder-integrations-config/issues/2958)) ([c21b51f](https://github.com/rudderlabs/rudder-integrations-config/commit/c21b51f079f90164c1492e1e10e34dbde9209221))
+
 ## [1.201.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.200.0...v1.201.0) (2026-12-09)
 
 
