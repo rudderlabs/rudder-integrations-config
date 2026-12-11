@@ -441,3 +441,27 @@
 - GA4 V2's `sdkBaseUrl` is absent from both `ui-config.json` and `ui-config.jt` despite existing in the destination definition/schema. Keep `sdkBaseUrlIntegrity` definition/schema-only rather than displaying an orphan hash input or exposing a previously hidden URL.
 - For URL-dependent hash input visibility, Rockerbox's prerequisite must check `customDomain.web` with `exists: true`, not the parent object or a flat key. Appcues is an exception: keep its legacy `nativeSdkUrlIntegrity` field visible without a URL prerequisite (see SDK-7362 review guidance in `feedback.md`). In Matomo, combine `matomoVersion=premise` and `premiseUrl` existence in `preRequisites.fields` instead of using the legacy `preRequisiteField` on the hash input.
 - GA4's `sdkBaseUrlIntegrity` UI uses two mutually exclusive fields with the same `configKey`: one gated on web device mode plus URL existence, the other on web hybrid mode plus URL existence. Do not combine `conditions` and `preRequisites` on one field: the webapp's common field renderer ignores prerequisites when conditions are present, and its conditions evaluator cannot test an arbitrary URL for existence.
+## INT-7750 — Zendesk OAuth Subdomain Validation
+
+- In the Zendesk OAuth account `src/configurations/destinations/zendesk/accounts/` schema, validate the `subdomain` option as a single DNS label with `^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`. Reject full `.zendesk.com` hosts, URLs, dots, whitespace, and leading or trailing hyphens; the account schema, not just the UI, owns this constraint.
+
+## INT-7775 — Account Definition Deprecation Banner Copy
+
+- `src/schemas/account/account-db-config-schema.json` requires non-empty string `displayOptions.deprecationLabel`, `deprecationBannerMessage`, and `deprecationBannerDescription` when `deprecated` is true. Nondeprecated accounts may omit all three. Do not assign schema defaults; reject missing, empty, or non-string deprecation copy on deprecated definitions.
+- Legacy Salesforce OAuth (`src/configurations/destinations/salesforce_oauth/accounts/salesforce_oauth/db-config.json`) supplies banner copy naming 28 Feb 2027. Keep `displayOptions.deprecationLabel` separate: it is the account picker's disabled reason, while the other two fields are destination-view banner copy.
+
+## RUD-3572 — Pub/Sub Key and WIF Form Compatibility
+
+- In `src/configurations/destinations/googlepubsub/ui-config.json`, retain the legacy Credentials field's `required: true` while gating it with unified `preRequisites`: show it when `authMethod` is `serviceAccountKey` or the WIF feature flag is false/missing. A flag prerequisite without `value` handles the missing-flag fallback; the WIF selector and inputs require the enabled flag.
+- In `src/configurations/destinations/googlepubsub/schema.json`, keep `credentials` as a root property but require it conditionally for explicit `serviceAccountKey` and omitted `authMethod`; require project number, pool ID and provider ID instead for WIF. Do not make credentials unconditionally required or add legacy `preRequisiteField` alongside unified `preRequisites` to appease schema generation: the former rejects keyless WIF, and the latter moves the credential property into generated conditionals.
+- In `test/data/validation/destinations/googlepubsub.json`, retain distinct missing-credential cases for explicit key mode and omitted `authMethod` even though their validation errors match; they pin separate backward-compatibility branches. Test the prerequisite metadata shape as well as on/off visibility in the destination UI test in `test/validation.test.ts`.
+- Pub/Sub's hand-maintained WIF `if`/`then`/`else` schema uses branch-local `errorMessage` strings; with this AJV configuration, missing-field validation still emits an additional raw `must match then/else schema` error. Fixture assertions should cover the complete emitted error array rather than removing the conditional validation.
+
+## SFTP Source Public Beta Visibility
+
+- SFTP source is a public beta: keep `src/configurations/sources/sftp/db-config.json` `options.isBeta: true` (and its other options), but omit `options.hidden` so all workspaces see the source without `AMP_enable-sftp-source`. Do not remove the Beta badge as if this were GA.
+
+## RUD-3694 — MaxCompute Destination Public Beta Visibility
+
+- MaxCompute destination public beta supersedes the earlier INT-7507 destination-gate state: keep `src/configurations/destinations/maxcompute/db-config.json` `options.isBeta: true` and `options.icon: "maxcompute"`, but omit `options.hidden` so destination availability no longer depends on `AMP_enable-maxcompute-destination`.
+- Keep this destination visibility independent of the MaxCompute reverse-ETL source and its account, which remain gated on `AMP_enable-maxcompute-retl-source`; MaxCompute gate assertions in `test/validation.test.ts` concern that source/account, not the destination.

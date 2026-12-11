@@ -19,6 +19,128 @@
     "result": true
   },
   {
+    "testTitle": "Explicit service account key authentication",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Explicit key authentication requires credentials",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey"
+    },
+    "result": false,
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "WIF without credentials or impersonation",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF with optional service account impersonation",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "WIF missing its pool ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "WIF missing its provider ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityProviderId'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "WIF with an invalid pool ID",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-invalid",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Switching from WIF to a key allows retained empty WIF fields",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "serviceAccountKey",
+      "credentials": "{\"type\":\"service_account\"}",
+      "workloadIdentityProjectNumber": "",
+      "workloadIdentityPoolId": "",
+      "workloadIdentityProviderId": "",
+      "workloadIdentityTargetServiceAccount": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Switching from a key to WIF allows retained empty credentials",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "credentials": "",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Active WIF fields cannot be empty after switching from a key",
+    "config": {
+      "projectId": "sample-project",
+      "authMethod": "workloadIdentityFederation",
+      "credentials": "",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
     "config": {
       "eventToTopicMap": [
         {
@@ -38,6 +160,7 @@
     "err": [" must have required property 'projectId'"]
   },
   {
+    "testTitle": "A config without authMethod does not require credentials (existing destinations always store them)",
     "config": {
       "projectId": "sampleIdnew",
       "eventToTopicMap": [
@@ -53,8 +176,7 @@
         }
       ]
     },
-    "result": false,
-    "err": [" must have required property 'credentials'"]
+    "result": true
   },
   {
     "testTitle": "With valid multiple consent management providers config",

@@ -2,6 +2,69 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.201.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.200.0...v1.201.0) (2026-12-09)
+
+
+### Features
+
+* **maxcompute:** move maxcompute destination to public beta ([#2948](https://github.com/rudderlabs/rudder-integrations-config/issues/2948)) ([646438a](https://github.com/rudderlabs/rudder-integrations-config/commit/646438adff7a549f336dba756d6f190d721e2dc7))
+* promote HubSpot, Braze and Gainsight PX Audience to GA ([#2947](https://github.com/rudderlabs/rudder-integrations-config/issues/2947)) ([9023c99](https://github.com/rudderlabs/rudder-integrations-config/commit/9023c995432077dc65b4a406b37622a639edb10c))
+
+
+### Bug Fixes
+
+* correct klaviyo bulk upload list id note ([#2955](https://github.com/rudderlabs/rudder-integrations-config/issues/2955)) ([1301775](https://github.com/rudderlabs/rudder-integrations-config/commit/13017759c7046503d37d89b6d44b9c1d3a109cd7))
+
+
+### Miscellaneous
+
+* **googlepubsub:** remove workload identity federation feature flag ([#2945](https://github.com/rudderlabs/rudder-integrations-config/issues/2945)) ([9bbd22a](https://github.com/rudderlabs/rudder-integrations-config/commit/9bbd22ae181387a219e3a8d1544974e1a856721e))
+
+## [1.200.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.199.0...v1.200.0) (2026-12-08)
+
+
+### Features
+
+* **sftp:** make source public beta ([#2940](https://github.com/rudderlabs/rudder-integrations-config/issues/2940)) ([0a18a29](https://github.com/rudderlabs/rudder-integrations-config/commit/0a18a29cd9566bd8224eec1165cbfc681b42cb26))
+* **topsort:** allow Promotion Viewed and Promotion Clicked in event mapping ([#2943](https://github.com/rudderlabs/rudder-integrations-config/issues/2943)) ([f7be2d4](https://github.com/rudderlabs/rudder-integrations-config/commit/f7be2d4a1682978d08e434ea82efc724cbf08035))
+
+
+### Bug Fixes
+
+* **ci:** validate every changed file, and only generator inputs ([#2892](https://github.com/rudderlabs/rudder-integrations-config/issues/2892)) ([8b1a2ad](https://github.com/rudderlabs/rudder-integrations-config/commit/8b1a2ad6d0519839dd3720f3af3c852e0d2f6973))
+* **googleads:** remove sdk base URL default [INT-7811] ([#2944](https://github.com/rudderlabs/rudder-integrations-config/issues/2944)) ([2556576](https://github.com/rudderlabs/rudder-integrations-config/commit/2556576968df9efce24c4108ab9b96fc0e4bee45))
+
+## [1.199.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.198.0...v1.199.0) (2026-12-04)
+
+
+### Features
+
+* **googlepubsub:** add gated workload identity federation config ([#2927](https://github.com/rudderlabs/rudder-integrations-config/issues/2927)) ([ec3acf4](https://github.com/rudderlabs/rudder-integrations-config/commit/ec3acf41e4456b81b4cc5cbdfef541639a3359d9))
+* promote Iterable Audience and Pinterest Audience to GA ([#2938](https://github.com/rudderlabs/rudder-integrations-config/issues/2938)) ([bc7fc53](https://github.com/rudderlabs/rudder-integrations-config/commit/bc7fc5354414322d1514c04e9a37dbc4b0428723))
+* **zendesk:** prepare oauth-backed destination v2 ([#2925](https://github.com/rudderlabs/rudder-integrations-config/issues/2925)) ([39119b0](https://github.com/rudderlabs/rudder-integrations-config/commit/39119b027794c548b5c3982dffed3ea8867d87bf))
+
+
+### Miscellaneous
+
+* accept prefixed loops api keys ([#2934](https://github.com/rudderlabs/rudder-integrations-config/issues/2934)) ([b589419](https://github.com/rudderlabs/rudder-integrations-config/commit/b589419d66b3e90ed5ab77caa8b8980036f6e09e))
+* **accoil_analytics:** hide and deprecate Accoil Analytics destination ([#2937](https://github.com/rudderlabs/rudder-integrations-config/issues/2937)) ([d4f2170](https://github.com/rudderlabs/rudder-integrations-config/commit/d4f21701988e20d4cbefdaadf24b65a88a25ccaa))
+* **deps-dev:** bump terser from 5.31.6 to 5.51.4 ([#2933](https://github.com/rudderlabs/rudder-integrations-config/issues/2933)) ([977e315](https://github.com/rudderlabs/rudder-integrations-config/commit/977e3159f9e4955b3d197b1afb92f4297f88dfc5))
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#2921](https://github.com/rudderlabs/rudder-integrations-config/issues/2921)) ([899d72f](https://github.com/rudderlabs/rudder-integrations-config/commit/899d72f7976e0e46738b51cf7cbd08dc3afe3c1a))
+* **deps:** bump glob from 14.0.2 to 14.0.6 ([#2929](https://github.com/rudderlabs/rudder-integrations-config/issues/2929)) ([08ee03e](https://github.com/rudderlabs/rudder-integrations-config/commit/08ee03e7333aba04399f6f7c9716541cc849975d))
+* **deps:** bump minimatch from 11.0.4 to 11.0.10 ([#2930](https://github.com/rudderlabs/rudder-integrations-config/issues/2930)) ([b611b56](https://github.com/rudderlabs/rudder-integrations-config/commit/b611b563ab0d6131f56911f6d8231022c83dc934))
+* **deps:** bump slackapi/slack-github-action from 4.0.0 to 4.1.0 ([#2920](https://github.com/rudderlabs/rudder-integrations-config/issues/2920)) ([869bb7a](https://github.com/rudderlabs/rudder-integrations-config/commit/869bb7ad6eecf16fe198361cc00bda179a21ec1d))
+* **deps:** bump step-security/harden-runner from 2.22.3 to 2.23.0 ([#2919](https://github.com/rudderlabs/rudder-integrations-config/issues/2919)) ([ef85142](https://github.com/rudderlabs/rudder-integrations-config/commit/ef85142b85730229355cd471bc05d6a9e95d387e))
+* **deps:** bump trufflesecurity/trufflehog from 38999f88bed87fce0861ac313cbca06267b439c7 to e32e7455a7cade3bf7e5d8497476e8598553ebea ([#2936](https://github.com/rudderlabs/rudder-integrations-config/issues/2936)) ([01c8eca](https://github.com/rudderlabs/rudder-integrations-config/commit/01c8ecac1fbbc4ed92bed13e1f66b41cfd6e54be))
+
+## [1.198.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.197.0...v1.198.0) (2026-12-02)
+
+
+### Features
+
+* **accounts:** add Salesforce OAuth deprecation banner copy ([#2926](https://github.com/rudderlabs/rudder-integrations-config/issues/2926)) ([3794858](https://github.com/rudderlabs/rudder-integrations-config/commit/3794858cac8e74742b4977a14b0ff3172e2c07f6))
+* **maxcompute:** allow mirror and full sync modes on the MaxCompute source ([#2918](https://github.com/rudderlabs/rudder-integrations-config/issues/2918)) ([e798b11](https://github.com/rudderlabs/rudder-integrations-config/commit/e798b1150a714547d77b232d98f62d736dc71b28))
+* **zendesk:** migrate v1 destination to form builder ([#2922](https://github.com/rudderlabs/rudder-integrations-config/issues/2922)) ([c0efb7e](https://github.com/rudderlabs/rudder-integrations-config/commit/c0efb7ea755acb82c82980c02c70182864c042d5))
+
 ## [1.197.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.196.1...v1.197.0) (2026-11-20)
 
 

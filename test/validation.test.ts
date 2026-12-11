@@ -396,6 +396,63 @@ describe('Validation Tests', () => {
     });
   });
 
+  describe('Zendesk versioned destination', () => {
+    const directory = path.resolve('src/configurations/destinations/zendesk');
+    const root = readJson(path.join(directory, 'db-config.json'));
+    const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
+    const ui = readJson(path.join(directory, 'ui-config.json')).uiConfig;
+
+    it('preserves the supported v1 definition and links only the OAuth account in v2', () => {
+      expect(root.version).toBe('2.0');
+      expect(root.options.icon).toBe('zendesk');
+      expect(root.config.supportedAccountDefinitions.rudderAccountId).toEqual([
+        'DESTINATION_ZENDESK_OAUTH',
+      ]);
+      expect(root.config.destConfig.defaultConfig).toContain('rudderAccountId');
+      ['email', 'apiToken', 'domain'].forEach((field) => {
+        expect(root.config.destConfig.defaultConfig).not.toContain(field);
+      });
+      expect(root.config.secretKeys).toContain('apiToken');
+      expect(root.config.auth).toBeUndefined();
+      expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
+      expect(archived.options.icon).toBe('zendesk');
+      expect(archived.config.destConfig.defaultConfig).toEqual(
+        expect.arrayContaining(['email', 'apiToken', 'domain']),
+      );
+      expect(ui.baseTemplate[0].sections[0].groups[0].fields).toEqual([
+        expect.objectContaining({ type: 'accountManagementInput', configKey: 'rudderAccountId' }),
+      ]);
+      expect(
+        ui.baseTemplate[1].sections.map(
+          (section: { id?: string; title: string }) => section.id || section.title,
+        ),
+      ).toEqual(['Destination settings', 'consentSettings']);
+      expect(ui.sdkTemplate.fields).toEqual([]);
+      expect(ui.consentSettingsTemplate.fields[0].configKey).toBe('consentManagement');
+    });
+
+    it('gates v2 and its OAuth account while leaving v1 visible', () => {
+      const account = readJson(path.join(directory, 'accounts/zendesk_oauth/db-config.json'));
+      const gate = { flags: [{ name: 'AMP_enable-zendesk-v2-destination', value: false }] };
+
+      expect(root.options.hidden.gate).toEqual(gate);
+      expect(account.displayOptions.hidden.gate).toEqual(gate);
+      expect(archived.options.hidden).toBeUndefined();
+    });
+
+    getIntegrationData('zendesk-v1', 'versions').forEach((td: Record<string, unknown>) => {
+      it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
+        const validateV1 = () =>
+          validateConfig('zendesk', td.config as Record<string, unknown>, 'destinations', true, 1);
+        if (td.result === true) {
+          expect(validateV1()).toBeUndefined();
+        } else {
+          expect(validateV1).toThrow(JSON.stringify(td.err));
+        }
+      });
+    });
+  });
+
   // Destination tests
   Object.keys(destTcData).forEach((dest: string, destIdx: number) => {
     describe(`${destIdx + 1}. Destination - ${dest}`, () => {
@@ -524,6 +581,55 @@ describe('Validation Tests', () => {
         });
       });
     });
+  });
+});
+
+describe('Google Cloud Pub/Sub destination UI config', () => {
+  it('shows credentials or WIF fields based on the authentication method alone', () => {
+    const { fields } = readJson('src/configurations/destinations/googlepubsub/ui-config.json')
+      .uiConfig[0];
+    const byValue = Object.fromEntries(
+      fields.map((field: { value: string }) => [field.value, field]),
+    );
+    const wifKeys = [
+      'workloadIdentityProjectNumber',
+      'workloadIdentityPoolId',
+      'workloadIdentityProviderId',
+      'workloadIdentityTargetServiceAccount',
+    ];
+    expect(byValue.authMethod.defaultOption).toEqual({
+      name: 'Service Account Key',
+      value: 'serviceAccountKey',
+    });
+    expect(byValue.authMethod.preRequisites).toBeUndefined();
+    expect(byValue.credentials).toMatchObject({ required: true, secret: true });
+    // preRequisiteField (not preRequisites.fields) so the schema generator emits the
+    // conditional allOf that schema.json contains.
+    expect(byValue.credentials.preRequisites).toBeUndefined();
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
+    wifKeys.forEach((key) => {
+      expect(byValue[key].preRequisites).toBeUndefined();
+      expect(byValue[key].preRequisiteField).toEqual([
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
+    });
+    expect(JSON.stringify(fields)).not.toContain('AMP_enable-googlepubsub');
+    expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
+      'assumed-role/data-plane-service-account/<workspaceID>',
+    );
+    expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
+    const visible = (authMethod: string) =>
+      ['authMethod', 'credentials', ...wifKeys].filter((key) =>
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: string }) =>
+            ({ authMethod }[name] === selectedValue),
+        ),
+      );
+    expect(visible('serviceAccountKey')).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation')).toEqual(['authMethod', ...wifKeys]);
   });
 });
 
@@ -1567,6 +1673,37 @@ describe('Account Definition validation tests', () => {
     });
   });
 
+  describe('Zendesk OAuth account options', () => {
+    const account = getAccountDefinitionSchema('zendesk', 'zendesk_oauth', 'destinations');
+    const validate = compileAccountSchemaWithErrorMessages(account.optionsSchema);
+
+    it('accepts a single Zendesk tenant label', () => {
+      ['mycompany', 'team-42', 'A', 'a'.repeat(63)].forEach((subdomain) => {
+        expect(validate({ subdomain })).toBe(true);
+      });
+    });
+
+    it('requires the subdomain and rejects hosts, URLs, and malformed labels', () => {
+      expect(validate({})).toBe(false);
+      expect(validate.errors?.[0]?.message).toBe("must have required property 'subdomain'");
+      [
+        '',
+        'mycompany.zendesk.com',
+        'https://mycompany.zendesk.com',
+        'a.b',
+        '-bad',
+        'bad-',
+        'a b',
+        'a'.repeat(64),
+      ].forEach((subdomain) => {
+        expect(validate({ subdomain })).toBe(false);
+        expect(validate.errors?.[0]?.message).toBe(
+          'Enter only your Zendesk subdomain (no .zendesk.com)',
+        );
+      });
+    });
+  });
+
   describe.each(['custom_audience_client_credentials', 'custom_audience_oauth_auth_code'])(
     '%s account schema',
     (accountName) => {
@@ -2503,7 +2640,124 @@ describe('Account Definition validation tests', () => {
       },
       expected: '["displayOptions.deprecationLabel must be string"]',
     },
+    ...(['deprecationBannerMessage', 'deprecationBannerDescription'] as const).map((field) => ({
+      description: `displayOptions.${field} wrong type`,
+      input: {
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: 'Use a supported account.',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+          [field]: 123,
+        },
+      },
+      expected: `["displayOptions.${field} must be string"]`,
+    })),
   ];
+
+  it('accepts Salesforce legacy OAuth banner copy without changing the account picker label', async () => {
+    const account = await getAccountDefinitionConfig(
+      'salesforce_oauth',
+      'salesforce_oauth',
+      'destinations',
+    );
+    expect(account.name).toBe('DESTINATION_SALESFORCE_OAUTH');
+    expect(account.displayOptions).toEqual({
+      deprecated: true,
+      deprecationLabel: "Create a new account using the 'OAuth (ECA)' option.",
+      deprecationBannerMessage:
+        'Action required: Replace your Salesforce OAuth account before 28 Feb 2027',
+      deprecationBannerDescription:
+        "This destination uses the legacy Salesforce OAuth account type, which is deprecated and can no longer be re-authorized. It is scheduled to be retired on 28 Feb 2027. Use Switch account to connect a new account with the 'OAuth (ECA)' option.",
+    });
+    await expect(validateAccountDefinitions(account)).resolves.toBe(true);
+  });
+
+  it.each([
+    {
+      field: 'deprecationBannerMessage',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerDescription: 'Switch to a supported account.',
+      },
+    },
+    {
+      field: 'deprecationBannerDescription',
+      displayOptions: {
+        deprecated: true,
+        deprecationLabel: 'Use a supported account.',
+        deprecationBannerMessage: 'Replace this account',
+      },
+    },
+  ])('rejects deprecated accounts missing $field', async ({ field, displayOptions }) => {
+    await expectValidationError(
+      validateAccountDefinitions({ ...getMinimalAccountDefinition(), displayOptions }),
+      `must have required property '${field}'`,
+      false,
+    );
+  });
+
+  it.each(['deprecationBannerMessage', 'deprecationBannerDescription'] as const)(
+    'rejects deprecated accounts with empty %s',
+    async (field) => {
+      await expectValidationError(
+        validateAccountDefinitions({
+          ...getMinimalAccountDefinition(),
+          displayOptions: {
+            deprecated: true,
+            deprecationLabel: 'Use a supported account.',
+            deprecationBannerMessage: 'Replace this account',
+            deprecationBannerDescription: 'Switch to a supported account.',
+            [field]: '',
+          },
+        }),
+        `displayOptions.${field} must NOT have fewer than 1 characters`,
+        false,
+      );
+    },
+  );
+
+  it('rejects deprecated accounts missing deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      "must have required property 'deprecationLabel'",
+      false,
+    );
+  });
+
+  it('rejects deprecated accounts with an empty deprecationLabel', async () => {
+    await expectValidationError(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: {
+          deprecated: true,
+          deprecationLabel: '',
+          deprecationBannerMessage: 'Replace this account',
+          deprecationBannerDescription: 'Switch to a supported account.',
+        },
+      }),
+      'displayOptions.deprecationLabel must NOT have fewer than 1 characters',
+      false,
+    );
+  });
+
+  it('accepts nondeprecated accounts without deprecation copy', async () => {
+    await expect(
+      validateAccountDefinitions({
+        ...getMinimalAccountDefinition(),
+        displayOptions: { deprecated: false },
+      }),
+    ).resolves.toBe(true);
+  });
 
   it.each(malformedAccountDefConfigs)('$description', async (testCase) => {
     await expect(validateAccountDefinitions(testCase.input)).rejects.toThrow(
@@ -3322,7 +3576,7 @@ describe('HS_AUDIENCE destination definition', () => {
       secretKeys: ['accessToken'],
     });
     expect(destDefConfig.options).toMatchObject({
-      isBeta: true,
+      isBeta: false,
       icon: 'hubspot',
     });
   });

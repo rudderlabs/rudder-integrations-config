@@ -1,102 +1,24 @@
 [
   {
+    "testTitle": "OAuth account is sufficient without optional settings",
     "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
+      "rudderAccountId": "account-123"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Migrated v1 settings and source-scoped consent remain valid",
+    "config": {
+      "rudderAccountId": "account-123",
+      "sourceName": "Rudder",
       "createUsersAsVerified": true,
       "sendGroupCallsWithoutUserId": false,
       "removeUsersFromOrganization": false,
-      "sourceName": "abc"
-    },
-    "result": true
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "sourceName": ""
-    },
-    "result": true
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": "false",
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false
-    },
-    "result": false,
-    "err": ["createUsersAsVerified must be boolean"]
-  },
-  {
-    "testTitle": "Connection credentials are required without optional destination settings",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "sample-api-token",
-      "domain": "sampledomain0000.zendesk.com"
-    },
-    "result": true
-  },
-  {
-    "testTitle": "Missing API token cannot be saved",
-    "config": {
-      "email": "test@email.com",
-      "domain": "sampledomain0000.zendesk.com"
-    },
-    "result": false,
-    "err": [" must have required property 'apiToken'"]
-  },
-  {
-    "testTitle": "Empty API token cannot be saved",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "",
-      "domain": "sampledomain0000.zendesk.com"
-    },
-    "result": false,
-    "err": ["apiToken must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{1,100})$\""]
-  },
-  {
-    "testTitle": "Legacy consent rows without provider remain valid",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "sample-api-token",
-      "domain": "sampledomain0000.zendesk.com",
-      "consentManagement": {
-        "web": [{ "consents": [{ "consent": "Marketing" }] }],
-        "iosSwift": [{ "consents": [] }]
-      }
-    },
-    "result": true
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": 110022993388447760,
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false
-    },
-    "result": false,
-    "err": ["apiToken must be string"]
-  },
-  {
-    "testTitle": "With valid multiple consent management providers config",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
+      "searchByExternalId": true,
+      "connectionMode": {
+        "web": "cloud",
+        "iosSwift": "cloud"
+      },
       "consentManagement": {
         "web": [
           {
@@ -107,778 +29,150 @@
               }
             ],
             "resolutionStrategy": "or"
-          },
+          }
+        ],
+        "iosSwift": [
           {
             "provider": "oneTrust",
+            "consents": []
+          }
+        ]
+      },
+      "oneTrustCookieCategories": {
+        "web": [
+          {
+            "oneTrustCookieCategory": "C0001"
+          }
+        ]
+      },
+      "ketchConsentPurposes": {
+        "android": [
+          {
+            "purpose": "P1"
+          }
+        ]
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Migrated empty optional source name remains valid",
+    "config": {
+      "rudderAccountId": "account-123",
+      "sourceName": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Consent row without a provider is rejected",
+    "config": {
+      "rudderAccountId": "account-123",
+      "consentManagement": {
+        "web": [
+          {
             "consents": [
               {
                 "consent": "Marketing"
               }
             ]
-          },
-          {
-            "provider": "ketch",
-            "consents": []
-          },
-          {
-            "provider": "iubenda",
-            "consents": [
-              {
-                "consent": "1"
-              },
-              {
-                "consent": "4"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": true
-  },
-  {
-    "testTitle": "With consent management custom provider config and invalid resolutionStrategy value",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "consentManagement": {
-        "android": [
-          {
-            "provider": "custom",
-            "resolutionStrategy": "nor"
           }
         ]
       }
     },
     "result": false,
-    "err": [
-      "consentManagement.android.0.resolutionStrategy must be equal to one of the allowed values",
-      "consentManagement.android.0 must match \"then\" schema"
-    ]
+    "err": ["consentManagement.web.0 must have required property 'provider'"]
   },
   {
-    "testTitle": "With consent management custom provider config and no resolutionStrategy value",
+    "testTitle": "Explicitly blank consent provider is rejected",
     "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
+      "rudderAccountId": "account-123",
       "consentManagement": {
-        "android": [
-          {
-            "provider": "custom"
-          }
-        ]
+        "web": [{ "provider": "", "consents": [] }]
       }
     },
     "result": false,
-    "err": [
-      "consentManagement.android.0 must have required property 'resolutionStrategy'",
-      "consentManagement.android.0 must match \"then\" schema"
-    ]
+    "err": ["consentManagement.web.0.provider must be equal to one of the allowed values"]
   },
   {
-    "testTitle": "With consent management OneTrust provider config and no resolutionStrategy value",
+    "testTitle": "Account reference is required",
+    "config": {},
+    "result": false,
+    "err": [" must have required property 'rudderAccountId'"]
+  },
+  {
+    "testTitle": "Blank account reference is rejected",
     "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "consentManagement": {
-        "android": [
-          {
-            "provider": "oneTrust"
-          }
-        ]
-      }
+      "rudderAccountId": ""
     },
-    "result": true
+    "result": false,
+    "err": ["rudderAccountId must match pattern \"^.{1,100}$\""]
   },
   {
-    "testTitle": "With consent management custom provider config invalid provider value",
+    "testTitle": "Overlong account reference is rejected",
     "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
+      "rudderAccountId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "result": false,
+    "err": ["rudderAccountId must match pattern \"^.{1,100}$\""]
+  },
+  {
+    "testTitle": "Legacy email is not a v2 destination field",
+    "config": {
+      "rudderAccountId": "account-123",
+      "email": "test@example.com"
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Legacy apiToken is not a v2 destination field",
+    "config": {
+      "rudderAccountId": "account-123",
+      "apiToken": "sample-token"
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Legacy domain is not a v2 destination field",
+    "config": {
+      "rudderAccountId": "account-123",
+      "domain": "sample.zendesk.com"
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Unexpected fields are rejected",
+    "config": {
+      "rudderAccountId": "account-123",
+      "unknownSetting": true
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Boolean settings remain typed",
+    "config": {
+      "rudderAccountId": "account-123",
+      "searchByExternalId": "false"
+    },
+    "result": false,
+    "err": ["searchByExternalId must be boolean"]
+  },
+  {
+    "testTitle": "Source-scoped consent rows keep provider validation",
+    "config": {
+      "rudderAccountId": "account-123",
       "consentManagement": {
         "android": [
           {
-            "provider": "dummyProvider"
+            "provider": "unsupported"
           }
         ]
       }
     },
     "result": false,
     "err": ["consentManagement.android.0.provider must be equal to one of the allowed values"]
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "sourceName": "abc",
-      "oneTrustCookieCategories": {
-        "android": [
-          {
-            "oneTrustCookieCategory": "C0001"
-          },
-          {
-            "oneTrustCookieCategory": "C0002"
-          }
-        ],
-        "ios": [
-          {
-            "oneTrustCookieCategory": "C0003"
-          },
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ],
-        "web": [
-          {
-            "oneTrustCookieCategory": ""
-          }
-        ],
-        "unity": [],
-        "amp": [
-          {
-            "oneTrustCookieCategory": "env.ENVIRONMENT_VARIABLE"
-          }
-        ],
-        "cloud": [
-          {
-            "oneTrustCookieCategory": "{{ event.properties.prop1 || 'val' }}"
-          }
-        ],
-        "warehouse": [
-          {
-            "oneTrustCookieCategory": "C0001"
-          },
-          {
-            "oneTrustCookieCategory": "C0002"
-          }
-        ],
-        "reactnative": [
-          {
-            "oneTrustCookieCategory": "C0003"
-          },
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ],
-        "flutter": [
-          {
-            "oneTrustCookieCategory": ""
-          }
-        ],
-        "cordova": [],
-        "shopify": [
-          {
-            "oneTrustCookieCategory": "env.ENVIRONMENT_VARIABLE"
-          }
-        ]
-      },
-      "ketchConsentPurposes": {
-        "android": [
-          {
-            "purpose": "P1"
-          },
-          {
-            "purpose": "P2"
-          }
-        ],
-        "ios": [
-          {
-            "purpose": "P3"
-          },
-          {
-            "purpose": "P4"
-          }
-        ],
-        "web": [
-          {
-            "purpose": ""
-          }
-        ],
-        "unity": [],
-        "amp": [
-          {
-            "purpose": "env.ENVIRONMENT_VARIABLE"
-          }
-        ],
-        "cloud": [
-          {
-            "purpose": "{{ event.properties.prop1 || 'val' }}"
-          }
-        ],
-        "warehouse": [
-          {
-            "purpose": "P1"
-          },
-          {
-            "purpose": "P2"
-          }
-        ],
-        "reactnative": [
-          {
-            "purpose": "P3"
-          },
-          {
-            "purpose": "P4"
-          }
-        ],
-        "flutter": [
-          {
-            "purpose": ""
-          }
-        ],
-        "cordova": [],
-        "shopify": [
-          {
-            "purpose": "env.ENVIRONMENT_VARIABLE"
-          }
-        ]
-      }
-    },
-    "result": true
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "sourceName": "abc",
-      "oneTrustCookieCategories": [
-        {
-          "oneTrustCookieCategory": "C0001"
-        },
-        {
-          "oneTrustCookieCategory": "C0002"
-        }
-      ],
-      "ketchConsentPurposes": [
-        {
-          "purpose": "P1"
-        },
-        {
-          "purpose": "P2"
-        }
-      ]
-    },
-    "result": false,
-    "err": ["oneTrustCookieCategories must be object", "ketchConsentPurposes must be object"]
-  },
-  {
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "WpUn4Q6xTqXwvKUGDVcbWY7XXXXXXOdEBvKIIOKP3",
-      "domain": "sampledomain0000.zendesk.com",
-      "createUsersAsVerified": true,
-      "sendGroupCallsWithoutUserId": false,
-      "removeUsersFromOrganization": false,
-      "sourceName": "abc",
-      "oneTrustCookieCategories": {
-        "android": [
-          {
-            "oneTrustCookieCategory": "more than 100 characters string - AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-          },
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ],
-        "ios": [
-          {
-            "oneTrustCookieCategory": {
-              "not": "a string"
-            }
-          },
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ],
-        "web": {
-          "not": "an array"
-        },
-        "unity": [
-          "not an object",
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ]
-      },
-      "ketchConsentPurposes": {
-        "android": [
-          {
-            "purpose": "more than 100 characters string - AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-          },
-          {
-            "purpose": "P4"
-          }
-        ],
-        "ios": [
-          {
-            "purpose": {
-              "not": "a string"
-            }
-          },
-          {
-            "purpose": "P4"
-          }
-        ],
-        "web": {
-          "not": "an array"
-        },
-        "unity": [
-          "not an object",
-          {
-            "purpose": "P4"
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "oneTrustCookieCategories.android.0.oneTrustCookieCategory must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
-      "oneTrustCookieCategories.ios.0.oneTrustCookieCategory must be string",
-      "oneTrustCookieCategories.web must be array",
-      "oneTrustCookieCategories.unity.0 must be object",
-      "ketchConsentPurposes.android.0.purpose must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
-      "ketchConsentPurposes.ios.0.purpose must be string",
-      "ketchConsentPurposes.web must be array",
-      "ketchConsentPurposes.unity.0 must be object"
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - cloud",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "cloud": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.cloud Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - warehouse",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "warehouse": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.warehouse Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - android",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "android": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.android Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - ios",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "ios": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.ios Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - web",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "web": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.web Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - unity",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "unity": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.unity Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - amp",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "amp": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.amp Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - reactnative",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "reactnative": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.reactnative Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - flutter",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "flutter": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.flutter Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - cordova",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "cordova": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.cordova Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - shopify",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "shopify": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.shopify Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - androidKotlin",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "androidKotlin": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.androidKotlin Only one consent management block can be configured per provider."
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - iosSwift",
-    "config": {
-      "email": "test@email.com",
-      "apiToken": "dummy-test-value",
-      "domain": "dummy-test-value",
-      "consentManagement": {
-        "iosSwift": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.iosSwift Only one consent management block can be configured per provider."
-    ]
   }
 ]
