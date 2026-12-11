@@ -156,6 +156,15 @@
 
 - Keep the Google Ads Offline Conversions `customerId` nested account picker note aligned with the shared GAEC and GARL picker guidance: customers may select a manager or descendant account; selecting a top-level account clears the login customer ID, while selecting a descendant uses the top-level account as the login customer ID.
 
+## SDK-7362 — SRI Fields Compatible With Current Webapp
+
+- With hashes in `destConfig.web` and their URL keys still in `defaultConfig`, legacy form fields cannot reliably check flat URL prerequisites across form groups. Keep Appcues, GTM, Post Affiliate Pro and PostHog hash inputs optional and visible without URL prerequisites, and keep Matomo gated only on `matomoVersion=premise`. Rockerbox's form-builder `customDomain.web` URL prerequisite remains valid.
+- Do not set `allowEnvironmentVariableReference` on the SRI integrity fields; they validate literal SHA-384 hashes.
+- Do not set `clearValueWhenHidden` on legacy `value`-keyed SRI fields in Appcues, GTM, Matomo, Post Affiliate Pro, or PostHog. Retain it on supported form-builder fields. These choices avoid requiring companion webapp or config-backend changes.
+- Later reviewer direction removed the pre-filled GA4 and Google Ads `sdkBaseUrl` defaults as part of the SRI field rollout; do not restore the earlier `https://www.googletagmanager.com` defaults from the original ticket.
+- For each displayed integrity field, use the exact note: `Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.` Append `We recommend also setting the hash field so the browser can verify this script.` to each existing URL note (adding a preceding full stop if absent), and preserve the SDK hardening guide `Learn more` link after each note. GA4 V2 has no displayed URL or hash field.
+- Do not change the shared `scripts/run-schema-validation.sh` warning policy to accommodate schema-generator drift in SRI destinations; a repo-wide validation-policy change needs independent review. Keep unrelated baseline drift separate from SRI definition changes.
+
 ## INT-7750 — Zendesk V2 Consent Review Guidance
 
 - Latest reviewer direction supersedes the earlier provider-less v2 compatibility assumption: keep `consentSettingsTemplate.rowFields.provider` required in the Zendesk v2 form and allow the standard schema generator to emit `items.required: ["provider"]` for each source's v2 consent rows. Production review found that existing Zendesk consent rows all have providers; the archived v1 definition remains unchanged.

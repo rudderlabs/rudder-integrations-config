@@ -196,7 +196,37 @@
                     "configKey": "proxyNormalUrl",
                     "regex": "(?!.*\\.ngrok\\.io)^(.{0,100})$",
                     "regexErrorMessage": "Please put a valid url",
-                    "note": "Enter your proxy url for hosting adobe analytics JS SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js.js"
+                    "note": [
+                      "Enter your proxy url for hosting adobe analytics JS SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js.js. We recommend also setting the hash field so the browser can verify this script.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Adobe Analytics Javascript SDK Proxy URL integrity hash",
+                    "configKey": "proxyNormalUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": [
+                      "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyNormalUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   },
                   {
                     "type": "textInput",
@@ -204,7 +234,37 @@
                     "configKey": "proxyHeartbeatUrl",
                     "regex": "(?!.*\\.ngrok\\.io)^(.{0,100})$",
                     "regexErrorMessage": "Please put a valid url",
-                    "note": "Enter your proxy url for hosting adobe analytics Heartbeat SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js-heartbeat.js"
+                    "note": [
+                      "Enter your proxy url for hosting adobe analytics Heartbeat SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js-heartbeat.js. We recommend also setting the hash field so the browser can verify this script.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Adobe Analytics Heartbeat SDK Proxy URL integrity hash",
+                    "configKey": "proxyHeartbeatUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": [
+                      "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyHeartbeatUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -936,6 +996,7 @@
               "note": "Input your consent category IDs by pressing 'Enter' after each entry. We recommend using IDs instead of names as IDs are unique and less likely to change over time, making them a more reliable choice.",
               "configKey": "consents",
               "tagKey": "consent",
+              "regex": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$",
               "placeholder": "e.g: Marketing",
               "default": [
                 {

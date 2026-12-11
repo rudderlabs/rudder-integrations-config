@@ -19,7 +19,24 @@
           "regex": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|(?!.*\\.ngrok\\.io)^(.{0,100})$",
           "regexErrorMessage": "Please put a valid url",
           "required": false,
-          "footerNote": "Enter your native appcues JS SDK url for hosting appcues JS SDK. By default it is https://fast.appcues.com/${your_account_id}.js"
+          "footerNote": "Enter your native appcues JS SDK url for hosting appcues JS SDK. By default it is https://fast.appcues.com/${your_account_id}.js. We recommend also setting the hash field so the browser can verify this script.",
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+          }
+        },
+        {
+          "type": "textInput",
+          "label": "Appcues Native SDK URL integrity hash",
+          "value": "nativeSdkUrlIntegrity",
+          "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+          "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
+          "required": false,
+          "footerNote": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+          }
         }
       ]
     },

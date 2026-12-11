@@ -125,8 +125,38 @@
                     "regex": "^(?=[\\s\\S]{0,500}$)(?:(\\{\\{.*\\|\\|(.*)\\}\\})|(env[.].+)|(?:http(s)?:\\/\\/)?[\\w.-]+(?:\\.[\\w\\.-]+)+[\\w\\-\\._~:/?#[\\]@!\\$&'\\(\\)\\*\\+,;=.]*|)$",
                     "regexErrorMessage": "Please input a valid URL.",
                     "required": false,
-                    "note": "Enter the full URL that loads the Google tag script. RudderStack uses this URL as-is and appends the `?id=<conversionId>`, so it must resolve to the gtag script. Example: `https://custom.example.com/abc/gtag/js` or `https://custom.example.com/x/y/z`. If left empty, `https://www.googletagmanager.com/gtag/js` will be used.",
+                    "note": [
+                      "Enter the full URL that loads the Google tag script. RudderStack uses this URL as-is and appends the `?id=<conversionId>`, so it must resolve to the gtag script. Example: `https://custom.example.com/abc/gtag/js` or `https://custom.example.com/x/y/z`. If left empty, `https://www.googletagmanager.com/gtag/js` will be used. We recommend also setting the hash field so the browser can verify this script.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
                     "placeholder": "e.g: https://www.example.com/gtag/js"
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Custom Domain URL integrity hash",
+                    "configKey": "sdkBaseUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
+                    "required": false,
+                    "note": [
+                      "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "sdkBaseUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   }
                 ]
               },

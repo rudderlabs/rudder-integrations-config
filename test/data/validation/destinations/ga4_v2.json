@@ -1,5 +1,15 @@
 [
   {
+    "testTitle": "Consent provider is mandatory in a configured row",
+    "config": {
+      "rudderAccountId": "test-host",
+      "configData": "{\"PROPERTY\":\"123344\"}",
+      "consentManagement": { "web": [{ "consents": [] }] }
+    },
+    "result": false,
+    "err": ["consentManagement.web.0 must have required property 'provider'"]
+  },
+  {
     "config": {
       "configData": "{\"PROPERTY\":\"123344\",\"DATA_STREAM\":{\"value\":\"G-T40XXXKET4\",\"type\":\"gtag\"},\"MEASUREMENT_PROTOCOL_SECRET\":\"QyWIGHjXXXX2L4ePAPiXCA\"}",
       "capturePageView": "rs",
@@ -813,5 +823,193 @@
       "consentManagement.cloud.0 must have required property 'resolutionStrategy'",
       "consentManagement.cloud.0 must match \"then\" schema"
     ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: empty",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": ""
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: one sha384 hash",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: base64 plus and slash",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-///////////////////////////////////////////////////////////////+"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: two sha384 hashes",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: four sha384 hashes",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: sha256 algorithm",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: sha512 algorithm",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: short digest",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: long digest",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: base64url character",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: double space",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: trailing space",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: fifth hash",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: sixth hash",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+      }
+    },
+    "result": false,
+    "err": [
+      "sdkBaseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "sdkBaseUrlIntegrity: flat value is rejected",
+    "config": {
+      "rudderAccountId": "sample-account",
+      "configData": "sample-config",
+      "sdkBaseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": ["sdkBaseUrlIntegrity must be object"]
   }
 ]

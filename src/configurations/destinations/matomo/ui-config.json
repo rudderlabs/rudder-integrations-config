@@ -38,8 +38,34 @@
             }
           ],
           "placeholder": "e.g: https://example.com/matomo.js",
-          "footerNote": "Provide full source url",
-          "secret": true
+          "footerNote": "Provide full source url. We recommend also setting the hash field so the browser can verify this script.",
+          "secret": true,
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+          }
+        },
+        {
+          "type": "textInput",
+          "label": "Premise URL integrity hash",
+          "value": "premiseUrlIntegrity",
+          "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+          "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
+          "required": false,
+          "footerNote": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+          "preRequisites": {
+            "fields": [
+              {
+                "configKey": "matomoVersion",
+                "value": "premise"
+              }
+            ],
+            "condition": "and"
+          },
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+          }
         },
         {
           "type": "textInput",
