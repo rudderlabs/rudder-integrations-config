@@ -1589,6 +1589,36 @@
     ]
   },
   {
+    "testTitle": "Templated consent ID remains valid for Android Kotlin",
+    "config": {
+      "reportSuiteIds": "id001, id002",
+      "consentManagement": {
+        "androidKotlin": [
+          {
+            "provider": "ketch",
+            "consents": [{ "consent": "{{ event.properties.category || 'marketing' }}" }]
+          }
+        ]
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Environment-backed consent ID remains valid for iOS Swift",
+    "config": {
+      "reportSuiteIds": "id001, id002",
+      "consentManagement": {
+        "iosSwift": [
+          {
+            "provider": "ketch",
+            "consents": [{ "consent": "env.CONSENT_ID" }]
+          }
+        ]
+      }
+    },
+    "result": true
+  },
+  {
     "testTitle": "With duplicate consent management providers config - androidKotlin",
     "config": {
       "reportSuiteIds": "id001, id002",

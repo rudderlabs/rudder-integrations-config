@@ -2,6 +2,7 @@
   "configSchema": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
+    "required": ["url"],
     "properties": {
       "oneTrustCookieCategories": {
         "type": "object",
@@ -82,7 +83,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -97,6 +99,89 @@
           "web": {
             "type": "string",
             "pattern": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$"
+          }
+        }
+      },
+      "url": {
+        "type": "string",
+        "pattern": "^(?!.*\\.ngrok\\.io).*$"
+      },
+      "accountId": {
+        "type": "string"
+      },
+      "paramNameUserId": {
+        "type": "string"
+      },
+      "cookieDomain": {
+        "type": "string",
+        "pattern": "^(?!.*\\.ngrok\\.io).*$"
+      },
+      "cookieToCustomField": {
+        "type": "string"
+      },
+      "campaignToCustomField": {
+        "type": "string"
+      },
+      "affiliateToCustomField": {
+        "type": "string"
+      },
+      "affLinkId": {
+        "type": "string"
+      },
+      "idName": {
+        "type": "string"
+      },
+      "cookieLinkId": {
+        "type": "string"
+      },
+      "cookieName": {
+        "type": "string"
+      },
+      "mergeProducts": {
+        "type": "boolean",
+        "default": true
+      },
+      "disableTrackingMethod": {
+        "type": "boolean",
+        "default": true
+      },
+      "clickEvents": {
+        "type": "string"
+      },
+      "useNativeSDK": {
+        "type": "object",
+        "properties": {
+          "web": {
+            "type": "boolean"
+          }
+        }
+      },
+      "eventFilteringOption": {
+        "type": "string",
+        "enum": ["disable", "whitelistedEvents", "blacklistedEvents"],
+        "default": "disable"
+      },
+      "whitelistedEvents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "eventName": {
+              "type": "string",
+              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$"
+            }
+          }
+        }
+      },
+      "blacklistedEvents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "eventName": {
+              "type": "string",
+              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$"
+            }
           }
         }
       }

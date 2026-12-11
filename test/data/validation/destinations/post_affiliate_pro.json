@@ -1,5 +1,41 @@
 [
   {
+    "testTitle": "URL is required by the connection form",
+    "config": {},
+    "result": false,
+    "err": [" must have required property 'url'"]
+  },
+  {
+    "testTitle": "Legacy optional fields retain their generated types",
+    "config": {
+      "url": "https://example.com/script.js",
+      "accountId": "merchant",
+      "mergeProducts": false,
+      "disableTrackingMethod": true,
+      "clickEvents": "signup",
+      "useNativeSDK": {
+        "web": true
+      },
+      "eventFilteringOption": "disable"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Consent row without provider is rejected",
+    "config": {
+      "url": "https://example.com/script.js",
+      "consentManagement": {
+        "web": [
+          {
+            "consents": []
+          }
+        ]
+      }
+    },
+    "result": false,
+    "err": ["consentManagement.web.0 must have required property 'provider'"]
+  },
+  {
     "config": {
       "oneTrustCookieCategories": {
         "web": [
@@ -20,7 +56,8 @@
             "purpose": "P2"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -45,7 +82,8 @@
             "purpose": "P4"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -64,7 +102,8 @@
             "purpose": ""
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -75,7 +114,8 @@
       },
       "ketchConsentPurposes": {
         "web": []
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -94,7 +134,8 @@
             "purpose": "env.ENVIRONMENT_VARIABLE"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -113,7 +154,8 @@
             "purpose": "{{ event.properties.prop1 || 'val' }}"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": true
   },
@@ -134,7 +176,8 @@
         {
           "purpose": "P2"
         }
-      ]
+      ],
+      "url": "https://example.com/script.js"
     },
     "result": false,
     "err": ["oneTrustCookieCategories must be object", "ketchConsentPurposes must be object"]
@@ -160,7 +203,8 @@
             "purpose": "P4"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "err": [
       "oneTrustCookieCategories.web.0.oneTrustCookieCategory must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
@@ -193,7 +237,8 @@
             "purpose": "P4"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "err": [
       "oneTrustCookieCategories.web.0.oneTrustCookieCategory must be string",
@@ -212,7 +257,8 @@
         "web": {
           "not": "an array"
         }
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "err": ["oneTrustCookieCategories.web must be array", "ketchConsentPurposes.web must be array"],
     "result": false
@@ -234,7 +280,8 @@
             "purpose": "P4"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "err": [
       "oneTrustCookieCategories.web.0 must be object",
@@ -264,7 +311,8 @@
             ]
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": false,
     "err": [
@@ -280,7 +328,8 @@
             "provider": "dummyProvider"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": false,
     "err": ["consentManagement.web.0.provider must be equal to one of the allowed values"]
@@ -295,7 +344,8 @@
             "resolutionStrategy": "nor"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": false,
     "err": [
@@ -312,7 +362,8 @@
             "provider": "custom"
           }
         ]
-      }
+      },
+      "url": "https://example.com/script.js"
     },
     "result": false,
     "err": [
