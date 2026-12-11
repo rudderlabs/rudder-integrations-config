@@ -127,9 +127,14 @@
                     "configKey": "sdkBaseUrl",
                     "regex": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|(?!.*\\.ngrok\\.io)^(?:http(s)?:\\/\\/)?[\\w.-]+(?:\\.[\\w\\.-]+)+[\\w\\-\\._~:/?#[\\]@!\\$&'\\(\\)\\*\\+,;=.]*|^$",
                     "regexErrorMessage": "Please input a valid URL.",
-                    "note": "Enter your GA4 Custom Domain URL, https://{Custom Domain URL}/gtag/js. By default, it is https://www.googletagmanager.com.",
+                    "note": [
+                      "Enter your GA4 Custom Domain URL, https://{Custom Domain URL}/gtag/js. For stronger security, host the script at a versioned URL and set its SHA-384 integrity hash.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
                     "placeholder": "e.g: https://www.example.com",
-                    "default": "https://www.googletagmanager.com",
                     "secret": false
                   },
                   {
@@ -137,10 +142,16 @@
                     "label": "Custom Domain URL integrity hash",
                     "configKey": "sdkBaseUrlIntegrity",
                     "clearValueWhenHidden": true,
-                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
-                    "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
                     "required": false,
-                    "note": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
+                    "note": [
+                      "Optional. Enter up to five space-separated SHA-384 hashes for the script at this URL. The browser blocks a script that matches none of the hashes. Serve the script with CORS enabled and update the URL and hashes together when the script changes.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+                      }
+                    ],
                     "preRequisites": {
                       "fields": [
                         {

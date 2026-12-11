@@ -9,23 +9,24 @@
           "value": "url",
           "regex": "^(?!.*\\.ngrok\\.io).*$",
           "required": true,
-          "placeholder": "https://abcdefgh.postaffiliatepro.com/scripts/trackjs.js"
+          "placeholder": "https://abcdefgh.postaffiliatepro.com/scripts/trackjs.js",
+          "footerNote": "For stronger security, host the script at a versioned URL and set its SHA-384 integrity hash.",
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
+          }
         },
         {
           "type": "textInput",
           "label": "Post Affiliate Pro URL integrity hash",
           "value": "urlIntegrity",
-          "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,3}$",
-          "regexErrorMessage": "Enter up to four sha384 hashes separated by spaces",
+          "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+          "regexErrorMessage": "Enter up to five sha384 hashes separated by spaces",
           "required": false,
-          "footerNote": "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. To update the script, publish it at a new URL and save the new URL and hash together. The host must allow CORS.",
-          "preRequisites": {
-            "fields": [
-              {
-                "configKey": "url",
-                "exists": true
-              }
-            ]
+          "footerNote": "Optional. Enter up to five space-separated SHA-384 hashes for the script at this URL. The browser blocks a script that matches none of the hashes. Serve the script with CORS enabled and update the URL and hashes together when the script changes.",
+          "footerURL": {
+            "text": "Learn more",
+            "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/"
           }
         },
         {

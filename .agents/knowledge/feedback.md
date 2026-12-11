@@ -158,9 +158,10 @@
 
 ## SDK-7362 — SRI Fields Compatible With Current Webapp
 
-- Reviewer direction overrides URL-dependent visibility for legacy Appcues: leave `nativeSdkUrlIntegrity` optional and visible without a `nativeSdkUrl` prerequisite. Keep Rockerbox's `customDomain.web` URL prerequisite; do not generalize the Appcues exception.
+- With hashes in `destConfig.web` and their URL keys still in `defaultConfig`, legacy form fields cannot reliably check flat URL prerequisites across form groups. Keep Appcues, GTM, Post Affiliate Pro and PostHog hash inputs optional and visible without URL prerequisites, and keep Matomo gated only on `matomoVersion=premise`. Rockerbox's form-builder `customDomain.web` URL prerequisite remains valid.
 - Do not set `allowEnvironmentVariableReference` on the SRI integrity fields; they validate literal SHA-384 hashes.
 - Do not set `clearValueWhenHidden` on legacy `value`-keyed SRI fields in Appcues, GTM, Matomo, Post Affiliate Pro, or PostHog. Retain it on supported form-builder fields. These choices avoid requiring companion webapp or config-backend changes.
+
 ## INT-7750 — Zendesk V2 Consent Review Guidance
 
 - Latest reviewer direction supersedes the earlier provider-less v2 compatibility assumption: keep `consentSettingsTemplate.rowFields.provider` required in the Zendesk v2 form and allow the standard schema generator to emit `items.required: ["provider"]` for each source's v2 consent rows. Production review found that existing Zendesk consent rows all have providers; the archived v1 definition remains unchanged.
