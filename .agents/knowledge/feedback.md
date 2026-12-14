@@ -164,6 +164,7 @@
 - Later reviewer direction removed the pre-filled GA4 and Google Ads `sdkBaseUrl` defaults as part of the SRI field rollout; do not restore the earlier `https://www.googletagmanager.com` defaults from the original ticket.
 - For each displayed integrity field, use the exact note: `Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.` Append `We recommend also setting the hash field so the browser can verify this script.` to each existing URL note (adding a preceding full stop if absent), and preserve the SDK hardening guide `Learn more` link after each note. GA4 V2 has no displayed URL or hash field.
 - Do not change the shared `scripts/run-schema-validation.sh` warning policy to accommodate schema-generator drift in SRI destinations; a repo-wide validation-policy change needs independent review. Keep unrelated baseline drift separate from SRI definition changes.
+- SRI `regexErrorMessage` copy must explain both the `sha384-<hash>` format and the one-to-five-hashes, single-space separation rule; a count-only error misleads users who enter `sha256-` or omit the `sha384-` prefix.
 
 ## INT-7750 — Zendesk V2 Consent Review Guidance
 
