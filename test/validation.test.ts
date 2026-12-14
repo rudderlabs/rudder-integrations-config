@@ -720,6 +720,8 @@ describe('Script URL integrity help text', () => {
     "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.";
   const urlRecommendation =
     'We recommend also setting the hash field so the browser can verify this script.';
+  const hashValidationMessage =
+    'Enter 1 to 5 hashes in the format sha384-<hash>, separated by single spaces.';
   const guide =
     'https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/sdk-hardening/';
   const urlKeysByDestination: Record<string, string[]> = {
@@ -762,6 +764,7 @@ describe('Script URL integrity help text', () => {
         const noteLink = (field: Record<string, unknown>, value: unknown) =>
           Array.isArray(value) ? value[1] : field.footerURL;
         expect(noteText(hashNoteValue)).toBe(hashNote);
+        expect(hash?.regexErrorMessage).toBe(hashValidationMessage);
         const urlText = noteText(urlNoteValue) as string;
         expect(urlText.endsWith(urlRecommendation)).toBe(true);
         if (urlText !== urlRecommendation) {
