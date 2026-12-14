@@ -672,6 +672,49 @@ describe('HTTP versioned authentication definitions', () => {
   );
 });
 
+describe('Script URL integrity storage shape', () => {
+  const sharedHashes = [
+    ['adobe_analytics', 'proxyNormalUrlIntegrity', 'proxyNormalUrl'],
+    ['adobe_analytics', 'proxyHeartbeatUrlIntegrity', 'proxyHeartbeatUrl'],
+    ['ga4', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['ga4_v2', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['googleads', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+  ];
+  const webHashes = [
+    ['rockerbox', 'customDomainIntegrity'],
+    ['appcues', 'nativeSdkUrlIntegrity'],
+    ['gtm', 'serverUrlIntegrity'],
+    ['matomo', 'premiseUrlIntegrity'],
+    ['post_affiliate_pro', 'urlIntegrity'],
+    ['posthog', 'yourInstanceIntegrity'],
+  ];
+
+  it.each(sharedHashes)(
+    '%s stores %s as a flat shared setting beside %s',
+    (destination, key, url) => {
+      const root = `src/configurations/destinations/${destination}`;
+      const { destConfig } = readJson(`${root}/db-config.json`).config;
+      const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+      expect(destConfig.defaultConfig).toEqual(expect.arrayContaining([url, key]));
+      expect(destConfig.web ?? []).not.toContain(key);
+      expect(property).toMatchObject({ type: 'string', pattern: expect.any(String) });
+      expect(property.properties).toBeUndefined();
+    },
+  );
+
+  it.each(webHashes)('%s keeps %s scoped to web', (destination, key) => {
+    const root = `src/configurations/destinations/${destination}`;
+    const { destConfig } = readJson(`${root}/db-config.json`).config;
+    const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+    expect(destConfig.web).toContain(key);
+    expect(destConfig.defaultConfig ?? []).not.toContain(key);
+    expect(property).toMatchObject({
+      type: 'object',
+      properties: { web: { type: 'string', pattern: expect.any(String) } },
+    });
+  });
+});
+
 describe('Script URL integrity help text', () => {
   const hashNote =
     "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.";
