@@ -440,7 +440,7 @@
 - Match UI `regex` and schema `pattern` for all SRI fields: `^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$`. This permits empty or one to five unpadded SHA-384 hashes separated by single spaces; do not introduce other algorithms, padding, base64url characters, or template/env alternatives.
 - GA4 V2's `sdkBaseUrl` is absent from both `ui-config.json` and `ui-config.jt` despite existing in the destination definition/schema. Keep `sdkBaseUrlIntegrity` definition/schema-only rather than displaying an orphan hash input or exposing a previously hidden URL.
 - For URL-dependent hash input visibility, Rockerbox's prerequisite must check `customDomain.web` with `exists: true`, not the parent object or a flat key. Legacy Appcues, GTM, Post Affiliate Pro and PostHog keep their hash field visible without a flat URL prerequisite after web scoping; Matomo retains only its `matomoVersion=premise` prerequisite (see SDK-7362 review guidance in `feedback.md`).
-- GA4's `sdkBaseUrlIntegrity` UI uses two mutually exclusive fields with the same `configKey`: one gated on web device mode plus URL existence, the other on web hybrid mode plus URL existence. Do not combine `conditions` and `preRequisites` on one field: the webapp's common field renderer ignores prerequisites when conditions are present, and its conditions evaluator cannot test an arbitrary URL for existence.
+- GA4's `sdkBaseUrlIntegrity` UI uses one `baseTemplate` field with both a web device/hybrid `conditions` gate and a URL-existence `preRequisites` gate; preserve both on that field instead of duplicating the config key.
 
 ## INT-7750 — Zendesk OAuth Subdomain Validation
 

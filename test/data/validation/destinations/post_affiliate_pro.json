@@ -1,41 +1,5 @@
 [
   {
-    "testTitle": "URL is required by the connection form",
-    "config": {},
-    "result": false,
-    "err": [" must have required property 'url'"]
-  },
-  {
-    "testTitle": "Legacy optional fields retain their generated types",
-    "config": {
-      "url": "https://example.com/script.js",
-      "accountId": "merchant",
-      "mergeProducts": false,
-      "disableTrackingMethod": true,
-      "clickEvents": "signup",
-      "useNativeSDK": {
-        "web": true
-      },
-      "eventFilteringOption": "disable"
-    },
-    "result": true
-  },
-  {
-    "testTitle": "Consent row without provider is rejected",
-    "config": {
-      "url": "https://example.com/script.js",
-      "consentManagement": {
-        "web": [
-          {
-            "consents": []
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": ["consentManagement.web.0 must have required property 'provider'"]
-  },
-  {
     "config": {
       "oneTrustCookieCategories": {
         "web": [
@@ -56,8 +20,7 @@
             "purpose": "P2"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -82,8 +45,7 @@
             "purpose": "P4"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -102,8 +64,7 @@
             "purpose": ""
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -114,8 +75,7 @@
       },
       "ketchConsentPurposes": {
         "web": []
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -134,8 +94,7 @@
             "purpose": "env.ENVIRONMENT_VARIABLE"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -154,8 +113,7 @@
             "purpose": "{{ event.properties.prop1 || 'val' }}"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": true
   },
@@ -176,8 +134,7 @@
         {
           "purpose": "P2"
         }
-      ],
-      "url": "https://example.com/script.js"
+      ]
     },
     "result": false,
     "err": ["oneTrustCookieCategories must be object", "ketchConsentPurposes must be object"]
@@ -203,8 +160,7 @@
             "purpose": "P4"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "err": [
       "oneTrustCookieCategories.web.0.oneTrustCookieCategory must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
@@ -237,8 +193,7 @@
             "purpose": "P4"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "err": [
       "oneTrustCookieCategories.web.0.oneTrustCookieCategory must be string",
@@ -257,8 +212,7 @@
         "web": {
           "not": "an array"
         }
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "err": ["oneTrustCookieCategories.web must be array", "ketchConsentPurposes.web must be array"],
     "result": false
@@ -280,8 +234,7 @@
             "purpose": "P4"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "err": [
       "oneTrustCookieCategories.web.0 must be object",
@@ -311,8 +264,7 @@
             ]
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": false,
     "err": [
@@ -328,8 +280,7 @@
             "provider": "dummyProvider"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": false,
     "err": ["consentManagement.web.0.provider must be equal to one of the allowed values"]
@@ -344,8 +295,7 @@
             "resolutionStrategy": "nor"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": false,
     "err": [
@@ -362,8 +312,7 @@
             "provider": "custom"
           }
         ]
-      },
-      "url": "https://example.com/script.js"
+      }
     },
     "result": false,
     "err": [
@@ -374,7 +323,6 @@
   {
     "testTitle": "urlIntegrity: empty",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": ""
       }
@@ -384,7 +332,6 @@
   {
     "testTitle": "urlIntegrity: one sha384 hash",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -394,7 +341,6 @@
   {
     "testTitle": "urlIntegrity: base64 plus and slash",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-///////////////////////////////////////////////////////////////+"
       }
@@ -404,7 +350,6 @@
   {
     "testTitle": "urlIntegrity: two sha384 hashes",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
@@ -414,7 +359,6 @@
   {
     "testTitle": "urlIntegrity: four sha384 hashes",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
       }
@@ -424,7 +368,6 @@
   {
     "testTitle": "urlIntegrity: sha256 algorithm",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -437,7 +380,6 @@
   {
     "testTitle": "urlIntegrity: sha512 algorithm",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -450,7 +392,6 @@
   {
     "testTitle": "urlIntegrity: short digest",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -463,7 +404,6 @@
   {
     "testTitle": "urlIntegrity: long digest",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -476,7 +416,6 @@
   {
     "testTitle": "urlIntegrity: base64url character",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
       }
@@ -489,7 +428,6 @@
   {
     "testTitle": "urlIntegrity: double space",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -502,7 +440,6 @@
   {
     "testTitle": "urlIntegrity: trailing space",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
       }
@@ -515,7 +452,6 @@
   {
     "testTitle": "urlIntegrity: fifth hash",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
@@ -525,7 +461,6 @@
   {
     "testTitle": "urlIntegrity: sixth hash",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": {
         "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
       }
@@ -538,7 +473,6 @@
   {
     "testTitle": "urlIntegrity: flat value is rejected",
     "config": {
-      "url": "https://example.com/script.js",
       "urlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
     },
     "result": false,

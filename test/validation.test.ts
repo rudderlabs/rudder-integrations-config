@@ -720,7 +720,7 @@ describe('Script URL integrity help text', () => {
     "Optional. sha384 hash of the script at this URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.";
   const urlRecommendation =
     'We recommend also setting the hash field so the browser can verify this script.';
-  const hashValidationMessage = 'Enter up to 5 hashes.';
+  const hashValidationMessage = 'Enter up to 5 sha384 hashes (sha384-<hash>).';
   const chips = {
     regex: '^sha384-[A-Za-z0-9+/]{64}$',
     regexErrorMessage: 'Invalid hash. Enter a sha384 hash (sha384-<hash>).',
