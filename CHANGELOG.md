@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.202.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.201.0...v1.202.0) (2026-12-15)
+
+
+### Features
+
+* **webhook:** add User ID field path setting to webhook source ([#2949](https://github.com/rudderlabs/rudder-integrations-config/issues/2949)) ([991d7c8](https://github.com/rudderlabs/rudder-integrations-config/commit/991d7c84247d621bf0b608948c0776ed792a51ea))
+* **wingify:** add Wingify web device-mode destination ([#2962](https://github.com/rudderlabs/rudder-integrations-config/issues/2962)) ([f5eca2c](https://github.com/rudderlabs/rudder-integrations-config/commit/f5eca2cbc7d50af72ed9050f7705983258aee69a))
+
+
+### Bug Fixes
+
+* drop unused cloud and shopify source types from bing ads and x audience ([#2956](https://github.com/rudderlabs/rudder-integrations-config/issues/2956)) ([cf1ad2f](https://github.com/rudderlabs/rudder-integrations-config/commit/cf1ad2f55d6a1016244de95a06c3b2595407619a))
+
+
+### Miscellaneous
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#2957](https://github.com/rudderlabs/rudder-integrations-config/issues/2957)) ([cc84ea3](https://github.com/rudderlabs/rudder-integrations-config/commit/cc84ea37f461b9df8aff7060c86d8ecab1d36cfe))
+* **deps:** bump step-security/harden-runner from 2.23.0 to 2.24.0 ([#2958](https://github.com/rudderlabs/rudder-integrations-config/issues/2958)) ([c21b51f](https://github.com/rudderlabs/rudder-integrations-config/commit/c21b51f079f90164c1492e1e10e34dbde9209221))
+
 ## [1.201.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.200.0...v1.201.0) (2026-12-09)
 
 
