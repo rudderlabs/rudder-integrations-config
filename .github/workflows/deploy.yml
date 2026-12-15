@@ -51,6 +51,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -82,7 +83,7 @@ jobs:
           ls -a
 
       - name: Display Current Package Version
-        run: echo $(jq -r .version package.json)
+        run: jq -r .version package.json
 
       - name: Deploy Accounts To DB
         env:
