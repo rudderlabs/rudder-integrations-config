@@ -24,14 +24,6 @@
       "accountId": "test-account-id",
       "audienceId": "test-audience-id",
       "oneTrustCookieCategories": {
-        "cloud": [
-          {
-            "oneTrustCookieCategory": "C0001"
-          },
-          {
-            "oneTrustCookieCategory": "C0002"
-          }
-        ],
         "warehouse": [
           {
             "oneTrustCookieCategory": "C0003"
@@ -42,14 +34,6 @@
         ]
       },
       "ketchConsentPurposes": {
-        "cloud": [
-          {
-            "purpose": "P1"
-          },
-          {
-            "purpose": "P2"
-          }
-        ],
         "warehouse": [
           {
             "purpose": "P3"
@@ -69,19 +53,9 @@
       "accountId": "test-account-id",
       "audienceId": "test-audience-id",
       "oneTrustCookieCategories": {
-        "cloud": [
-          {
-            "oneTrustCookieCategory": ""
-          }
-        ],
         "warehouse": []
       },
       "ketchConsentPurposes": {
-        "cloud": [
-          {
-            "purpose": ""
-          }
-        ],
         "warehouse": []
       }
     },
@@ -94,11 +68,6 @@
       "accountId": "test-account-id",
       "audienceId": "test-audience-id",
       "oneTrustCookieCategories": {
-        "cloud": [
-          {
-            "oneTrustCookieCategory": "env.ENVIRONMENT_VARIABLE"
-          }
-        ],
         "warehouse": [
           {
             "oneTrustCookieCategory": "{{ event.properties.prop1 || 'val' }}"
@@ -106,11 +75,6 @@
         ]
       },
       "ketchConsentPurposes": {
-        "cloud": [
-          {
-            "purpose": "env.ENVIRONMENT_VARIABLE"
-          }
-        ],
         "warehouse": [
           {
             "purpose": "{{ event.properties.prop1 || 'val' }}"
@@ -153,14 +117,6 @@
       "accountId": "test-account-id",
       "audienceId": "test-audience-id",
       "oneTrustCookieCategories": {
-        "cloud": [
-          {
-            "oneTrustCookieCategory": "more than 100 characters string - AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-          },
-          {
-            "oneTrustCookieCategory": "C0004"
-          }
-        ],
         "warehouse": [
           {
             "oneTrustCookieCategory": {
@@ -173,14 +129,6 @@
         ]
       },
       "ketchConsentPurposes": {
-        "cloud": [
-          {
-            "purpose": "more than 100 characters string - AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-          },
-          {
-            "purpose": "P4"
-          }
-        ],
         "warehouse": [
           {
             "purpose": {
@@ -195,9 +143,7 @@
     },
     "result": false,
     "err": [
-      "oneTrustCookieCategories.cloud.0.oneTrustCookieCategory must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
       "oneTrustCookieCategories.warehouse.0.oneTrustCookieCategory must be string",
-      "ketchConsentPurposes.cloud.0.purpose must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$\"",
       "ketchConsentPurposes.warehouse.0.purpose must be string"
     ]
   },
@@ -208,9 +154,6 @@
       "accountId": "test-account-id",
       "audienceId": "test-audience-id",
       "oneTrustCookieCategories": {
-        "cloud": {
-          "not": "an array"
-        },
         "warehouse": [
           "not an object",
           {
@@ -219,9 +162,6 @@
         ]
       },
       "ketchConsentPurposes": {
-        "cloud": {
-          "not": "an array"
-        },
         "warehouse": [
           "not an object",
           {
@@ -232,41 +172,8 @@
     },
     "result": false,
     "err": [
-      "oneTrustCookieCategories.cloud must be array",
       "oneTrustCookieCategories.warehouse.0 must be object",
-      "ketchConsentPurposes.cloud must be array",
       "ketchConsentPurposes.warehouse.0 must be object"
-    ]
-  },
-  {
-    "testTitle": "With duplicate consent management providers config - cloud",
-    "config": {
-      "rudderAccountId": "test-host",
-      "accountId": "test-account-id",
-      "consentManagement": {
-        "cloud": [
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "marketing"
-              }
-            ]
-          },
-          {
-            "provider": "ketch",
-            "consents": [
-              {
-                "consent": "analytics"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "result": false,
-    "err": [
-      "consentManagement.cloud Only one consent management block can be configured per provider."
     ]
   },
   {
@@ -306,7 +213,7 @@
       "rudderAccountId": "test-host",
       "accountId": "test-account-id",
       "consentManagement": {
-        "cloud": [
+        "warehouse": [
           {
             "provider": "dummyProvider"
           }
@@ -314,7 +221,7 @@
       }
     },
     "result": false,
-    "err": ["consentManagement.cloud.0.provider must be equal to one of the allowed values"]
+    "err": ["consentManagement.warehouse.0.provider must be equal to one of the allowed values"]
   },
   {
     "testTitle": "With consent management custom provider config and invalid resolutionStrategy value",
@@ -322,7 +229,7 @@
       "rudderAccountId": "test-host",
       "accountId": "test-account-id",
       "consentManagement": {
-        "cloud": [
+        "warehouse": [
           {
             "provider": "custom",
             "resolutionStrategy": "nor"
@@ -332,8 +239,8 @@
     },
     "result": false,
     "err": [
-      "consentManagement.cloud.0.resolutionStrategy must be equal to one of the allowed values",
-      "consentManagement.cloud.0 must match \"then\" schema"
+      "consentManagement.warehouse.0.resolutionStrategy must be equal to one of the allowed values",
+      "consentManagement.warehouse.0 must match \"then\" schema"
     ]
   },
   {
@@ -342,7 +249,7 @@
       "rudderAccountId": "test-host",
       "accountId": "test-account-id",
       "consentManagement": {
-        "cloud": [
+        "warehouse": [
           {
             "provider": "custom"
           }
@@ -351,8 +258,8 @@
     },
     "result": false,
     "err": [
-      "consentManagement.cloud.0 must have required property 'resolutionStrategy'",
-      "consentManagement.cloud.0 must match \"then\" schema"
+      "consentManagement.warehouse.0 must have required property 'resolutionStrategy'",
+      "consentManagement.warehouse.0 must match \"then\" schema"
     ]
   }
 ]
