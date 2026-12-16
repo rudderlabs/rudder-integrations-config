@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.203.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.202.0...v1.203.0) (2026-12-16)
+
+
+### Features
+
+* **config:** add optional sha384 integrity settings for script urls ([#2928](https://github.com/rudderlabs/rudder-integrations-config/issues/2928)) ([9bbc8a8](https://github.com/rudderlabs/rudder-integrations-config/commit/9bbc8a853b87860a3b1e7df5ce66e5dd0e0aa8a7))
+
+
+### Bug Fixes
+
+* **webhook:** accept a null webhook source config ([#2966](https://github.com/rudderlabs/rudder-integrations-config/issues/2966)) ([ce43e04](https://github.com/rudderlabs/rudder-integrations-config/commit/ce43e0494c340f834f88c9438b689df916062f8c))
+
+
+### Miscellaneous
+
+* **ci:** update dependabot config and disable checkout credential persistence ([#2964](https://github.com/rudderlabs/rudder-integrations-config/issues/2964)) ([70c2769](https://github.com/rudderlabs/rudder-integrations-config/commit/70c27699bc3c544a3075474ad24a74acd1ee9693))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#2932](https://github.com/rudderlabs/rudder-integrations-config/issues/2932)) ([4475d17](https://github.com/rudderlabs/rudder-integrations-config/commit/4475d179f1c840e3a1de411689b8cabaa64e0f3e))
+
 ## [1.202.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.201.0...v1.202.0) (2026-12-15)
 
 
