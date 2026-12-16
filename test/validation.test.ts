@@ -2785,6 +2785,86 @@ describe('Account Definition validation tests', () => {
     await expect(validateAccountDefinitions(account)).resolves.toBe(true);
   });
 
+  describe('Salesforce Bulk Upload OAuth account types', () => {
+    const base = 'src/configurations/destinations/salesforce_bulk_upload';
+    const v1 = `${base}/accounts/salesforce_bulk_upload_oauth`;
+    const v2 = `${base}/accounts/salesforce_bulk_upload_oauth_v2`;
+
+    it('registers both accounts without changing the destination account reference', () => {
+      const destination = readJson(`${base}/db-config.json`);
+      expect(destination.config.supportedAccountDefinitions.rudderAccountId).toEqual([
+        'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH',
+        'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH_V2',
+      ]);
+      expect(destination.config.destConfig.defaultConfig).toContain('rudderAccountId');
+      expect(readJson(`${base}/schema.json`).configSchema.required).toContain('rudderAccountId');
+    });
+
+    it('deprecates the legacy Connected App without changing its environment values', async () => {
+      const definition = readJson(`${v1}/db-config.json`);
+      const ui = readJson(`${v1}/ui-config.json`).uiConfig;
+      expect(definition.name).toBe('DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH');
+      expect(definition.displayOptions).toMatchObject({
+        deprecated: true,
+        deprecationLabel: expect.stringContaining('OAuth (External Client App)'),
+        deprecationBannerMessage: expect.stringContaining('28 Feb 2027'),
+        deprecationBannerDescription: expect.stringContaining('Switch account'),
+      });
+      expect(ui).toMatchObject({ name: 'OAuth (Connected App - Legacy)', recommended: false });
+      expect(readJson(`${v1}/schema.json`).optionsSchema.properties.environment.enum).toEqual([
+        'production',
+        'sandbox',
+      ]);
+      await expect(validateAccountDefinitions(definition)).resolves.toBe(true);
+    });
+
+    it('defines a recommended ECA OAuth account with valid account metadata and UI', async () => {
+      const definition = readJson(`${v2}/db-config.json`);
+      const ui = readJson(`${v2}/ui-config.json`);
+      const schema = readJson(`${v2}/schema.json`);
+      expect(definition).toMatchObject({
+        name: 'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH_V2',
+        type: 'salesforce_bulk_upload',
+        category: 'destination',
+        authenticationType: 'oauth',
+        config: { optionFields: ['environment'], refreshOAuthToken: true },
+      });
+      expect(ui.uiConfig).toMatchObject({
+        name: 'OAuth (External Client App)',
+        isOAuth: true,
+        description: expect.stringContaining('External Client App (ECA)'),
+        recommended: true,
+      });
+      await expect(validateAccountDefinitions(definition)).resolves.toBe(true);
+      [
+        [ui, 'account-ui-config-schema.json'],
+        [schema, 'account-schema-schema.json'],
+      ].forEach(([config, metaSchema]) => {
+        const validate = compileAccountSchema(readJson(`src/schemas/account/${metaSchema}`));
+        expect(validate(config)).toBe(true);
+        expect(validate.errors).toBeNull();
+      });
+    });
+
+    it('keeps the ECA environment choices, defaults and validation in sync', () => {
+      const field = readJson(`${v2}/ui-config.json`).uiConfig.form.fields[1];
+      const option = readJson(`${v2}/schema.json`).optionsSchema.properties.environment;
+      const validate = compileAccountSchema(readJson(`${v2}/schema.json`).optionsSchema);
+      expect(field).toMatchObject({ component: 'selectField', key: ['options', 'environment'] });
+      expect(field.options.map(({ value }: { value: string }) => value)).toEqual(option.enum);
+      expect(field.default).toBe(option.default);
+      option.enum.forEach((environment: string) => {
+        expect(validate({ environment })).toBe(true);
+      });
+      const defaulted: Record<string, string> = {};
+      expect(validate(defaulted)).toBe(true);
+      expect(defaulted.environment).toBe(field.default);
+      ['production', 'sandbox', 'invalid'].forEach((environment) => {
+        expect(validate({ environment })).toBe(false);
+      });
+    });
+  });
+
   it.each([
     {
       field: 'deprecationBannerMessage',

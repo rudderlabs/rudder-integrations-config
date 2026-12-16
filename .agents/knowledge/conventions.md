@@ -466,3 +466,8 @@
 
 - MaxCompute destination public beta supersedes the earlier INT-7507 destination-gate state: keep `src/configurations/destinations/maxcompute/db-config.json` `options.isBeta: true` and `options.icon: "maxcompute"`, but omit `options.hidden` so destination availability no longer depends on `AMP_enable-maxcompute-destination`.
 - Keep this destination visibility independent of the MaxCompute reverse-ETL source and its account, which remain gated on `AMP_enable-maxcompute-retl-source`; MaxCompute gate assertions in `test/validation.test.ts` concern that source/account, not the destination.
+
+## INT-7863 — Salesforce Bulk Upload OAuth V2 Compatibility
+
+- In `src/configurations/destinations/salesforce_bulk_upload/accounts/salesforce_bulk_upload_oauth_v2/{ui-config.json,schema.json}`, use the Salesforce OAuth V2 `environment` values `Production` and `Sandbox`; leave the legacy `salesforce_bulk_upload_oauth` lowercase `production`/`sandbox` values unchanged. The V2 rudder-auth implementation must consume the title-case values; confirm that cross-repository contract before deployment.
+- In `salesforce_bulk_upload_oauth/db-config.json` deprecation copy, describe the legacy Connected App as scheduled for retirement on 28 Feb 2027 and direct customers to the External Client App account option. Do not claim V1 reauthorization is already blocked or tell customers to delete still-in-use accounts.
