@@ -35,11 +35,12 @@ affected: say so in the PR and stop.
 
 Customers pin older releases, so `main` isn't enough. Repeat Steps 1 and 2 on the release tags
 still in use: at least the latest release of each of the last two majors. Add `?ref=<tag>` to
-the `contents` calls:
+the `contents` calls. The trees API ignores `?ref=`: put the tag in the path instead.
 
 ```bash
 gh release list -R $R --limit 20
 gh api "repos/$R/contents/rudderstack/integrations/destinations/destination_<name>.go?ref=<tag>" -q .content | base64 -d
+gh api "repos/$R/git/trees/<tag>?recursive=1" -q '.tree[].path' | grep 'integrations/destinations/destination_.*\.go$' | grep -v _test
 ```
 
 Keys get renamed between releases. For example, v4.17.0 sends Adjust's `partnerParamKeys`, while
@@ -71,7 +72,7 @@ Each of these breaks Terraform users on every released provider version:
 | Change in this repo                               | Breaks when the provider…                                                                                   |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | A null schema becomes a real one (`type: object`) | sends `config: null` (`SkipConfig: true`)                                                                   |
-| New key in `required`                             | has no property mapped to that key                                                                          |
+| New key in `required`                             | has no property mapped to that key, or maps it with `c.SkipZeroValue` (omitted when the user leaves it out) |
 | `additionalProperties: false`                     | sends a key the schema doesn't list (check the common properties too)                                       |
 | Stricter `pattern` or `enum`                      | sends a value that no longer matches: compare with the provider's `ValidateDiagFunc` regex and its fixtures |
 | Type change (string → number, object → array)     | sends the old type                                                                                          |
@@ -89,6 +90,8 @@ The payloads to add:
 
 - `null` for a `SkipConfig: true` source
 - each fixture's `APICreate` and `APIUpdate` JSON
+- the same JSON with each `c.SkipZeroValue` key removed: fixtures usually set every field, but a
+  user who leaves one out sends a payload without it
 
 These cases stay in the repo, so the next schema change is checked against Terraform too.
 
