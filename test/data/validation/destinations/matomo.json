@@ -1079,5 +1079,223 @@
     "err": [
       "consentManagement.web Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: empty",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": ""
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: one sha384 hash",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: base64 plus and slash",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-///////////////////////////////////////////////////////////////+"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: two sha384 hashes",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: four sha384 hashes",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: sha256 algorithm",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: sha512 algorithm",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: short digest",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: long digest",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: base64url character",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: double space",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: trailing space",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: fifth hash",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: sixth hash",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": {
+        "web": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB sha384-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC sha384-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA sha384-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: invalid outside premise mode",
+    "config": {
+      "matomoVersion": "cloud",
+      "siteId": "1",
+      "serverUrl": "https://example.com",
+      "premiseUrlIntegrity": {
+        "web": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "result": false,
+    "err": [
+      "premiseUrlIntegrity.web must match pattern \"^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$\""
+    ]
+  },
+  {
+    "testTitle": "premiseUrlIntegrity: flat value is rejected",
+    "config": {
+      "matomoVersion": "premise",
+      "siteId": "1",
+      "premiseUrl": "https://example.com/script.js",
+      "premiseUrlIntegrity": "sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "result": false,
+    "err": ["premiseUrlIntegrity must be object"]
   }
 ]

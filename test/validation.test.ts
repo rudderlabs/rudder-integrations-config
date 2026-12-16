@@ -672,6 +672,117 @@ describe('HTTP versioned authentication definitions', () => {
   );
 });
 
+describe('Script URL integrity storage shape', () => {
+  const sharedHashes = [
+    ['adobe_analytics', 'proxyNormalUrlIntegrity', 'proxyNormalUrl'],
+    ['adobe_analytics', 'proxyHeartbeatUrlIntegrity', 'proxyHeartbeatUrl'],
+    ['ga4', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['ga4_v2', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['googleads', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+  ];
+  const webHashes = [
+    ['rockerbox', 'customDomainIntegrity'],
+    ['appcues', 'nativeSdkUrlIntegrity'],
+    ['gtm', 'serverUrlIntegrity'],
+    ['matomo', 'premiseUrlIntegrity'],
+    ['post_affiliate_pro', 'urlIntegrity'],
+    ['posthog', 'yourInstanceIntegrity'],
+  ];
+
+  it.each(sharedHashes)(
+    '%s stores %s as a flat shared setting beside %s',
+    (destination, key, url) => {
+      const root = `src/configurations/destinations/${destination}`;
+      const { destConfig } = readJson(`${root}/db-config.json`).config;
+      const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+      expect(destConfig.defaultConfig).toEqual(expect.arrayContaining([url, key]));
+      expect(destConfig.web ?? []).not.toContain(key);
+      expect(property).toMatchObject({ type: 'string', pattern: expect.any(String) });
+      expect(property.properties).toBeUndefined();
+    },
+  );
+
+  it.each(webHashes)('%s keeps %s scoped to web', (destination, key) => {
+    const root = `src/configurations/destinations/${destination}`;
+    const { destConfig } = readJson(`${root}/db-config.json`).config;
+    const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+    expect(destConfig.web).toContain(key);
+    expect(destConfig.defaultConfig ?? []).not.toContain(key);
+    expect(property).toMatchObject({
+      type: 'object',
+      properties: { web: { type: 'string', pattern: expect.any(String) } },
+    });
+  });
+});
+
+describe('Script URL integrity help text', () => {
+  const hashNote =
+    "Optional. Subresource Integrity (SRI) SHA384 hash of the script at the specified URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.";
+  const urlRecommendation =
+    'We recommend also setting the hash field so that we can verify its integrity.';
+  const hashValidationMessage = 'Enter up to 5 sha384 hashes (sha384-<hash>).';
+  const chips = {
+    regex: '^sha384-[A-Za-z0-9+/]{64}$',
+    regexErrorMessage: 'Invalid hash. Enter a sha384 hash (sha384-<hash>).',
+    maxTextLength: 15,
+  };
+  const guide =
+    'https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy';
+  const urlKeysByDestination: Record<string, string[]> = {
+    adobe_analytics: ['proxyNormalUrl', 'proxyHeartbeatUrl'],
+    appcues: ['nativeSdkUrl'],
+    ga4: ['sdkBaseUrl'],
+    googleads: ['sdkBaseUrl'],
+    gtm: ['serverUrl'],
+    matomo: ['premiseUrl'],
+    post_affiliate_pro: ['url'],
+    posthog: ['yourInstance'],
+    rockerbox: ['customDomain'],
+  };
+
+  const getFields = (value: unknown): Record<string, unknown>[] => {
+    if (Array.isArray(value)) {
+      return value.flatMap(getFields);
+    }
+    if (value && typeof value === 'object') {
+      const field = value as Record<string, unknown>;
+      return [field, ...Object.values(field).flatMap(getFields)];
+    }
+    return [];
+  };
+
+  Object.entries(urlKeysByDestination).forEach(([destination, urlKeys]) => {
+    it(`${destination} shows the approved guidance and guide link beside each URL and hash`, () => {
+      const ui = readJson(`src/configurations/destinations/${destination}/ui-config.json`);
+      const fields = getFields(ui).filter((field) => field.type === 'textInput');
+      urlKeys.forEach((urlKey) => {
+        const fieldFor = (key: string) =>
+          fields.find((field) => (field.configKey ?? field.value) === key);
+        const hash = fieldFor(`${urlKey}Integrity`);
+        const url = fieldFor(urlKey);
+        expect(hash).toBeDefined();
+        expect(url).toBeDefined();
+        const hashNoteValue = hash?.note ?? hash?.footerNote;
+        const urlNoteValue = url?.note ?? url?.footerNote;
+        const noteText = (value: unknown) => (Array.isArray(value) ? value[0] : value);
+        const noteLink = (field: Record<string, unknown>, value: unknown) =>
+          Array.isArray(value) ? value[1] : field.footerURL;
+        expect(noteText(hashNoteValue)).toBe(hashNote);
+        expect(hash?.regexErrorMessage).toBe(hashValidationMessage);
+        expect(hash?.chips).toEqual(chips);
+        expect(hash?.regex).toBe('^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$');
+        const urlText = noteText(urlNoteValue) as string;
+        expect(urlText.endsWith(urlRecommendation)).toBe(true);
+        if (urlText !== urlRecommendation) {
+          expect(urlText).toContain(`. ${urlRecommendation}`);
+        }
+        expect(noteLink(hash!, hashNoteValue)).toEqual({ text: 'Learn more', link: guide });
+        expect(noteLink(url!, urlNoteValue)).toEqual({ text: 'Learn more', link: guide });
+      });
+    });
+  });
+});
+
 describe('Google Ads Offline Conversions UI config', () => {
   const uiConfigPath = path.resolve(
     'src/configurations/destinations/google_adwords_offline_conversions/ui-config.json',
