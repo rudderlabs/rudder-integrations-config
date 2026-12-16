@@ -2800,6 +2800,26 @@ describe('Account Definition validation tests', () => {
       expect(readJson(`${base}/schema.json`).configSchema.required).toContain('rudderAccountId');
     });
 
+    it('requires a provider in each consent block without requiring custom-only fields for other providers', () => {
+      const schema = readJson(`${base}/schema.json`).configSchema;
+      const validate = compileAccountSchemaWithErrorMessages(schema);
+      expect(validate({ rudderAccountId: 'account', consentManagement: { warehouse: [{}] } })).toBe(
+        false,
+      );
+      expect(
+        validate({
+          rudderAccountId: 'account',
+          consentManagement: { warehouse: [{ provider: 'oneTrust' }] },
+        }),
+      ).toBe(true);
+      expect(
+        validate({
+          rudderAccountId: 'account',
+          consentManagement: { warehouse: [{ provider: 'custom' }] },
+        }),
+      ).toBe(false);
+    });
+
     it('deprecates the legacy Connected App without changing its environment values', async () => {
       const definition = readJson(`${v1}/db-config.json`);
       const ui = readJson(`${v1}/ui-config.json`).uiConfig;
