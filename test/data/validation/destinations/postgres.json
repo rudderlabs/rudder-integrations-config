@@ -1429,5 +1429,324 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "GCS staging with Service Account Key authentication and credentials is valid",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "credentials": "{}",
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "serviceAccountKey"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "GCS staging with Service Account Key authentication requires credentials",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "serviceAccountKey"
+    },
+    "result": false,
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "Existing GCS staging config without authMethod stays valid with credentials",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "credentials": "{}",
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "GCS staging config without authMethod still requires credentials (authMethod defaults to Service Account Key)",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30"
+    },
+    "result": false,
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation using federated identities is valid without credentials",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation using service account impersonation is valid",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "rudderstack@my-project.iam.gserviceaccount.com"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation requires the pool ID",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation rejects a pool ID starting with gcp-",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "gcp-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation rejects a non-numeric project number",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "my-project",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityProjectNumber must match pattern \"^[0-9]{1,20}$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation rejects an invalid target service account",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityTargetServiceAccount": "not-an-email"
+    },
+    "result": false,
+    "err": [
+      "workloadIdentityTargetServiceAccount must match pattern \"^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$\"",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "GCS staging rejects an unknown authentication method",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketProvider": "GCS",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "credentials": "{}",
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "oauth"
+    },
+    "result": false,
+    "err": ["authMethod must be equal to one of the allowed values", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "S3 staging ignores the GCS authentication method",
+    "config": {
+      "host": "test-host",
+      "database": "test-database",
+      "user": "test-user",
+      "password": "test-password",
+      "port": "0000",
+      "sslMode": "disable",
+      "bucketProvider": "S3",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "bucketName": "test-bucket",
+      "accessKeyID": "test-access-key-id",
+      "accessKey": "test-access-key",
+      "authMethod": "workloadIdentityFederation"
+    },
+    "result": true
   }
 ]
