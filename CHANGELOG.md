@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.204.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.1...v1.204.0) (2026-12-17)
+
+
+### Features
+
+* **salesforce_bulk_upload:** add dedicated v2 oauth account ([#2968](https://github.com/rudderlabs/rudder-integrations-config/issues/2968)) ([09c1c8d](https://github.com/rudderlabs/rudder-integrations-config/commit/09c1c8d0a401e7281820c632f2e9b212660cf761))
+
 ## [1.203.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.0...v1.203.1) (2026-12-17)
 
 
