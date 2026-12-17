@@ -452,5 +452,49 @@
     },
     "result": false,
     "err": ["enableGenericPageTitle.web must be boolean", "useNativeSDK.web must be boolean"]
+  },
+  {
+    "testTitle": "With a hyphenated brand ID",
+    "config": {
+      "projectId": "ZN_abcDEF123456789",
+      "brandId": "example-brand1"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "With a project ID that is not a zone ID",
+    "config": {
+      "projectId": "SV_abcDEF123456789",
+      "brandId": "examplename"
+    },
+    "result": false,
+    "err": ["projectId must match pattern \"^ZN_[A-Za-z0-9]+$\""]
+  },
+  {
+    "testTitle": "With a project ID that ends the script host early",
+    "config": {
+      "projectId": "evil.example/x.js?",
+      "brandId": "examplename"
+    },
+    "result": false,
+    "err": ["projectId must match pattern \"^ZN_[A-Za-z0-9]+$\""]
+  },
+  {
+    "testTitle": "With a brand ID that adds user info to the script host",
+    "config": {
+      "projectId": "ZN_abcDEF123456789",
+      "brandId": "@evil.example/"
+    },
+    "result": false,
+    "err": ["brandId must match pattern \"^[A-Za-z0-9-]+$\""]
+  },
+  {
+    "testTitle": "With a brand ID that changes the script host",
+    "config": {
+      "projectId": "ZN_abcDEF123456789",
+      "brandId": "brand.evil.example/x?"
+    },
+    "result": false,
+    "err": ["brandId must match pattern \"^[A-Za-z0-9-]+$\""]
   }
 ]
