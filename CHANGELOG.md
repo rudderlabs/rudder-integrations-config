@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.203.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.0...v1.203.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* validate TVSquared and Qualtrics ID formats ([#2970](https://github.com/rudderlabs/rudder-integrations-config/issues/2970)) ([407eb07](https://github.com/rudderlabs/rudder-integrations-config/commit/407eb0786fb2151059aaf3d0114155442f1a7ce3))
+
+
+### Miscellaneous
+
+* add terraform impact analysis skill ([#2967](https://github.com/rudderlabs/rudder-integrations-config/issues/2967)) ([075425e](https://github.com/rudderlabs/rudder-integrations-config/commit/075425e4e5aa6f36e2a3d90a23b90129a9ed573c))
+
 ## [1.203.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.202.0...v1.203.0) (2026-12-16)
 
 
