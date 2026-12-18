@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.205.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.204.0...v1.205.0) (2026-12-18)
+
+
+### Features
+
+* **customerio_audience:** add version 2 with a linked account (DEX-1326) ([#2974](https://github.com/rudderlabs/rudder-integrations-config/issues/2974)) ([c339380](https://github.com/rudderlabs/rudder-integrations-config/commit/c339380b26e6c7e43cd68f9a3b4ebf79c5c7a575))
+
 ## [1.204.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.1...v1.204.0) (2026-12-17)
 
 
