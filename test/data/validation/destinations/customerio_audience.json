@@ -93,5 +93,32 @@
     "err": [
       "consentManagement.warehouse Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "Account id over 100 characters",
+    "config": {
+      "rudderAccountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": false,
+    "err": ["rudderAccountId must match pattern \"^.{1,100}$\""]
+  },
+  {
+    "testTitle": "Consent row without a provider",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "consentManagement": {
+        "warehouse": [
+          {
+            "consents": [
+              {
+                "consent": "marketing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "result": false,
+    "err": ["consentManagement.warehouse.0 must have required property 'provider'"]
   }
 ]
