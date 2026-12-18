@@ -918,6 +918,63 @@ describe('Validator Utils', () => {
       } as any;
     });
 
+    describe('Rule: a secret in includeKeys needs a listed account definition', () => {
+      const destWith = (config: Record<string, unknown>) => ({
+        name: 'TEST',
+        displayName: 'Test',
+        config: {
+          supportedAccountDefinitions: { rudderAccountId: ['TEST_ACCOUNT'] },
+          secretKeys: ['apiKey'],
+          includeKeys: ['apiKey', 'siteID'],
+          ...config,
+        },
+      });
+      const accounts = { TEST_ACCOUNT: { config: { secretFields: ['apiKey'] } } };
+
+      it('passes when the secret is a secretField of a listed account definition', async () => {
+        await expect(validateDestinationDefinitions(destWith({}), accounts)).resolves.toBe(true);
+      });
+
+      it('fails when no account definition backs the secret', async () => {
+        await expect(
+          validateDestinationDefinitions(
+            destWith({ supportedAccountDefinitions: undefined }),
+            accounts,
+          ),
+        ).rejects.toThrow(/Secret keys must not be exposed to client-side.*apiKey/);
+      });
+
+      it('fails when the account definition backing the secret is not listed', async () => {
+        await expect(
+          validateDestinationDefinitions(
+            destWith({ supportedAccountDefinitions: { rudderAccountId: ['OTHER_ACCOUNT'] } }),
+            { ...accounts, OTHER_ACCOUNT: { config: { secretFields: ['token'] } } },
+          ),
+        ).rejects.toThrow(/Secret keys must not be exposed to client-side.*apiKey/);
+      });
+
+      it('fails when the listed account definition holds the key as a non-secret', async () => {
+        await expect(
+          validateDestinationDefinitions(destWith({}), { TEST_ACCOUNT: { config: {} } }),
+        ).rejects.toThrow(/Secret keys must not be exposed to client-side.*apiKey/);
+      });
+
+      it('fails when no account definitions are passed', async () => {
+        await expect(validateDestinationDefinitions(destWith({}))).rejects.toThrow(
+          /Secret keys must not be exposed to client-side.*apiKey/,
+        );
+      });
+
+      it('still fails for a second secret the account does not back', async () => {
+        await expect(
+          validateDestinationDefinitions(
+            destWith({ secretKeys: ['apiKey', 'token'], includeKeys: ['apiKey', 'token'] }),
+            accounts,
+          ),
+        ).rejects.toThrow(/Found in config.includeKeys but not in config.excludeKeys: token\./);
+      });
+    });
+
     describe('Rule: secretKeys-not-in-includeKeys', () => {
       it('should pass when no secrets are in includeKeys', async () => {
         const validDestDef = {

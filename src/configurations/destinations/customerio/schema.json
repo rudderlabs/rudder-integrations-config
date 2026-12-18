@@ -4,6 +4,10 @@
     "required": ["datacenter"],
     "type": "object",
     "properties": {
+      "rudderAccountId": {
+        "type": "string",
+        "pattern": "^.{1,100}$"
+      },
       "siteID": {
         "type": "string",
         "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{0,100})$"
@@ -1148,30 +1152,39 @@
       },
       {
         "if": {
-          "not": {
-            "properties": {
-              "connectionMode": {
-                "type": "object",
-                "properties": {
-                  "web": {
-                    "const": "device"
-                  }
-                },
-                "required": ["web"],
-                "additionalProperties": false
-              },
-              "sdkVersion": {
-                "type": "object",
-                "properties": {
-                  "web": {
-                    "const": "v2"
-                  }
-                },
-                "required": ["web"]
+          "allOf": [
+            {
+              "not": {
+                "required": ["rudderAccountId"]
               }
             },
-            "required": ["connectionMode", "sdkVersion"]
-          }
+            {
+              "not": {
+                "properties": {
+                  "connectionMode": {
+                    "type": "object",
+                    "properties": {
+                      "web": {
+                        "const": "device"
+                      }
+                    },
+                    "required": ["web"],
+                    "additionalProperties": false
+                  },
+                  "sdkVersion": {
+                    "type": "object",
+                    "properties": {
+                      "web": {
+                        "const": "v2"
+                      }
+                    },
+                    "required": ["web"]
+                  }
+                },
+                "required": ["connectionMode", "sdkVersion"]
+              }
+            }
+          ]
         },
         "then": {
           "required": ["siteID"],
@@ -1225,21 +1238,30 @@
       },
       {
         "if": {
-          "not": {
-            "properties": {
-              "connectionMode": {
-                "type": "object",
-                "properties": {
-                  "web": {
-                    "const": "device"
-                  }
-                },
-                "required": ["web"],
-                "additionalProperties": false
+          "allOf": [
+            {
+              "not": {
+                "required": ["rudderAccountId"]
               }
             },
-            "required": ["connectionMode"]
-          }
+            {
+              "not": {
+                "properties": {
+                  "connectionMode": {
+                    "type": "object",
+                    "properties": {
+                      "web": {
+                        "const": "device"
+                      }
+                    },
+                    "required": ["web"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["connectionMode"]
+              }
+            }
+          ]
         },
         "then": {
           "required": ["apiKey"],

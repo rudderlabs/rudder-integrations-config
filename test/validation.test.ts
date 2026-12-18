@@ -51,6 +51,20 @@ function getAccountNames(type: string) {
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(path.resolve(file), 'utf-8'));
 
+// Every account definition in the repo, keyed by name, for the includeKeys account rule.
+const accountDefinitionsByName = Object.fromEntries(
+  ['destinations', 'sources'].flatMap((type) =>
+    getAccountNames(type).map((integrationAccount) => {
+      const definition = readJson(
+        `src/configurations/${type}/${integrationAccount.split('/')[0]}/accounts/${
+          integrationAccount.split('/')[1]
+        }/db-config.json`,
+      );
+      return [definition.name, definition];
+    }),
+  ),
+);
+
 function getIntegrationData(name: string, type: string): Record<string, unknown>[] {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let intgData: any;
@@ -1108,7 +1122,9 @@ describe('Destination Definition validation tests', () => {
   dests.forEach((dest) => {
     it(`${dest} - destination definition test`, async () => {
       const destDefConfig = await getDestinationDefinitionConfig(dest);
-      await expect(validateDestinationDefinitions(destDefConfig)).resolves.toEqual(true);
+      await expect(
+        validateDestinationDefinitions(destDefConfig, accountDefinitionsByName),
+      ).resolves.toEqual(true);
     });
 
     const versionsPath = path.resolve(`src/configurations/destinations/${dest}/versions`);
@@ -1121,7 +1137,10 @@ describe('Destination Definition validation tests', () => {
             // Lifecycle fields are archive-only; root definitions must remain strict.
             expect(['supported', 'retired']).toContain(archived.status);
             await expect(
-              validateDestinationDefinitions(withoutArchiveLifecycleFields(archived)),
+              validateDestinationDefinitions(
+                withoutArchiveLifecycleFields(archived),
+                accountDefinitionsByName,
+              ),
             ).resolves.toEqual(true);
           });
         }
@@ -1812,6 +1831,105 @@ describe('Account Definition validation tests', () => {
           'Enter only your Zendesk subdomain (no .zendesk.com)',
         );
       });
+    });
+  });
+
+  describe('Customer.io API key accounts', () => {
+    const cases = [
+      {
+        integration: 'customerio_audience',
+        account: 'customerio_audience_api_key',
+        name: 'DESTINATION_CUSTOMERIO_AUDIENCE_API_KEY',
+        optionFields: ['siteId', 'region'],
+        secretFields: ['apiKey', 'appApiKey'],
+        options: { siteId: 'site-1', region: 'EU' },
+        secrets: { apiKey: 'track-key', appApiKey: 'app-key' },
+        requiredOption: 'siteId',
+        enumOption: 'region',
+      },
+      {
+        integration: 'customerio',
+        account: 'customerio_api_key',
+        name: 'DESTINATION_CUSTOMERIO_API_KEY',
+        optionFields: ['siteID', 'datacenter'],
+        secretFields: ['apiKey'],
+        options: { siteID: 'site-1', datacenter: 'EU' },
+        secrets: { apiKey: 'track-key' },
+        requiredOption: 'siteID',
+        enumOption: 'datacenter',
+      },
+    ];
+
+    describe.each(cases)('$name', (c) => {
+      const { optionsSchema, secretSchema } = getAccountDefinitionSchema(
+        c.integration,
+        c.account,
+        'destinations',
+      );
+      const dest = () =>
+        getAccountDefinitionConfig(c.integration, c.account, 'destinations').then((a) => ({
+          account: a,
+          root: readJson(`src/configurations/destinations/${c.integration}/db-config.json`),
+        }));
+
+      it('declares the keys the destination config already uses', async () => {
+        const { account, root } = await dest();
+        expect(account.name).toBe(c.name);
+        expect(account.type).toBe(c.integration);
+        expect(account.category).toBe('destination');
+        expect(account.authenticationType).toBe('api_key');
+        expect(account.config.optionFields).toEqual(c.optionFields);
+        expect(account.config.secretFields).toEqual(c.secretFields);
+        expect(root.config.supportedAccountDefinitions.rudderAccountId).toEqual([c.name]);
+        expect(root.config.destConfig.defaultConfig).toEqual(
+          expect.arrayContaining(['rudderAccountId', ...c.optionFields, ...c.secretFields]),
+        );
+        expect(root.config.secretKeys).toEqual(expect.arrayContaining(c.secretFields));
+      });
+
+      it('accepts valid options and secrets', () => {
+        expect(compileAccountSchemaWithErrorMessages(optionsSchema)(c.options)).toBe(true);
+        expect(compileAccountSchemaWithErrorMessages(secretSchema)(c.secrets)).toBe(true);
+      });
+
+      it('requires the site identifier option', () => {
+        const validate = compileAccountSchemaWithErrorMessages(optionsSchema);
+        expect(validate({})).toBe(false);
+        expect(validate.errors?.map((e) => e.message)).toContain(
+          `must have required property '${c.requiredOption}'`,
+        );
+      });
+
+      it('rejects an unknown data center and defaults an omitted one to US', () => {
+        const validate = compileAccountSchemaWithErrorMessages(optionsSchema);
+        expect(validate({ ...c.options, [c.enumOption]: 'IN' })).toBe(false);
+        const withoutEnum: Record<string, unknown> = { ...c.options };
+        delete withoutEnum[c.enumOption];
+        expect(validate(withoutEnum)).toBe(true);
+        expect(withoutEnum[c.enumOption]).toBe('US');
+      });
+
+      it('requires every secret and rejects empty ones', () => {
+        const validate = compileAccountSchemaWithErrorMessages(secretSchema);
+        expect(validate({})).toBe(false);
+        c.secretFields.forEach((field) => {
+          expect(validate({ ...c.secrets, [field]: '' })).toBe(false);
+        });
+      });
+    });
+    // apiKey stays a secret (masked, encrypted, left out of CLI import) yet device-mode SDKs need
+    // it, so includeKeys lists it and the account secretField is the validator's opt-in.
+    it('customerio exposes its account-backed apiKey secret to device mode', async () => {
+      // Read per call: validateDestinationDefinitions applies AJV defaults to its argument.
+      const root = () => readJson('src/configurations/destinations/customerio/db-config.json');
+      expect(root().config.secretKeys).toEqual(['apiKey']);
+      expect(root().config.includeKeys).toContain('apiKey');
+      await expect(
+        validateDestinationDefinitions(root(), accountDefinitionsByName),
+      ).resolves.toEqual(true);
+      await expect(validateDestinationDefinitions(root())).rejects.toThrow(
+        /Secret keys must not be exposed to client-side.*apiKey/,
+      );
     });
   });
 

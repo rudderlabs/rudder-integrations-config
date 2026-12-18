@@ -1690,5 +1690,45 @@
     },
     "result": false,
     "err": [" must have required property 'apiKey'", " must match \"then\" schema"]
+  },
+  {
+    "testTitle": "Linked account only, no credentials",
+    "config": {
+      "rudderAccountId": "acc-123"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Linked account with datacenter",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "datacenter": "EU",
+      "connectionMode": {
+        "warehouse": "cloud"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Linked account does not relax datacenter enum",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "datacenter": "IN"
+    },
+    "result": false,
+    "err": ["datacenter must be equal to one of the allowed values"]
+  },
+  {
+    "testTitle": "Without a linked account, siteID and apiKey stay required in cloud mode",
+    "config": {
+      "datacenter": "US"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'siteID'",
+      " must match \"then\" schema",
+      " must have required property 'apiKey'",
+      " must match \"then\" schema"
+    ]
   }
 ]

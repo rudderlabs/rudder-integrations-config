@@ -20,21 +20,43 @@ ajvErrors(ajv);
 
 let validators: Record<string, ValidateFunction> = {};
 
+export type AccountDefinitionConfigs = Record<string, { config?: { secretFields?: string[] } }>;
+
 // Custom validation rule interface
 interface ValidationRule {
   description: string;
-  validate: (destDefConfig: Record<string, unknown>) => { isValid: boolean; errorMessage?: string };
+  validate: (
+    destDefConfig: Record<string, unknown>,
+    accountDefinitions?: AccountDefinitionConfigs,
+  ) => { isValid: boolean; errorMessage?: string };
+}
+
+// Secret fields of the account definitions a destination lists in supportedAccountDefinitions.
+// Listing one of them in includeKeys is the explicit opt-in that lets device-mode SDKs receive it.
+function accountBackedSecretFields(
+  supportedAccountDefinitions: unknown,
+  accountDefinitions: AccountDefinitionConfigs = {},
+): string[] {
+  if (!supportedAccountDefinitions || typeof supportedAccountDefinitions !== 'object') {
+    return [];
+  }
+  return (Object.values(supportedAccountDefinitions).flat() as string[]).flatMap(
+    (name) => accountDefinitions[name]?.config?.secretFields ?? [],
+  );
 }
 
 // Destination definition validation rules
 const destinationDefinitionRules: ValidationRule[] = [
   {
-    description: 'Secret keys must not be in includeKeys unless also in excludeKeys',
-    validate: (destDefConfig) => {
-      const { secretKeys, includeKeys, excludeKeys } = destDefConfig.config as Record<
-        string,
-        unknown
-      >;
+    description:
+      'Secret keys must not be in includeKeys unless also in excludeKeys or a secretField of a listed account definition',
+    validate: (destDefConfig, accountDefinitions) => {
+      const { secretKeys, includeKeys, excludeKeys, supportedAccountDefinitions } =
+        destDefConfig.config as Record<string, unknown>;
+      const optedInSecrets = accountBackedSecretFields(
+        supportedAccountDefinitions,
+        accountDefinitions,
+      );
 
       if (
         Array.isArray(includeKeys) &&
@@ -46,7 +68,9 @@ const destinationDefinitionRules: ValidationRule[] = [
         // (excludeKeys wins when a key is in both)
         const secretsInIncludeKeys = secretKeys.filter(
           (key: string) =>
-            includeKeys.includes(key) && !(Array.isArray(excludeKeys) && excludeKeys.includes(key)),
+            includeKeys.includes(key) &&
+            !(Array.isArray(excludeKeys) && excludeKeys.includes(key)) &&
+            !optedInSecrets.includes(key),
         );
 
         if (secretsInIncludeKeys.length > 0) {
@@ -54,7 +78,7 @@ const destinationDefinitionRules: ValidationRule[] = [
             isValid: false,
             errorMessage: `Secret keys must not be exposed to client-side. Found in config.includeKeys but not in config.excludeKeys: ${secretsInIncludeKeys.join(
               ', ',
-            )}. Add these to config.excludeKeys to prevent exposure.`,
+            )}. Add these to config.excludeKeys to prevent exposure, or, for a key device-mode SDKs need, declare it as a secretField of an account definition listed in config.supportedAccountDefinitions.`,
           };
         }
       }
@@ -196,11 +220,14 @@ const destinationDefinitionRules: ValidationRule[] = [
   // },
 ];
 
-function applyAdditionalRulesValidation(destDefConfig: Record<string, unknown>): void {
+function applyAdditionalRulesValidation(
+  destDefConfig: Record<string, unknown>,
+  accountDefinitions?: AccountDefinitionConfigs,
+): void {
   const errors: string[] = [];
 
   destinationDefinitionRules.forEach((rule) => {
-    const result = rule.validate(destDefConfig);
+    const result = rule.validate(destDefConfig, accountDefinitions);
     if (!result.isValid && result.errorMessage) {
       errors.push(result.errorMessage);
     }
@@ -279,8 +306,11 @@ export function validateConfig(
   }
 }
 
+// accountDefinitions maps account definition names to their db-config. Without it no secret key may
+// appear in includeKeys, because the account-backed exception cannot be checked.
 export async function validateDestinationDefinitions(
   destDefConfig: Record<string, unknown>,
+  accountDefinitions?: AccountDefinitionConfigs,
 ): Promise<boolean> {
   const ddAjv = new Ajv({
     allErrors: true,
@@ -309,7 +339,7 @@ export async function validateDestinationDefinitions(
   }
 
   // Apply custom validation rules
-  applyAdditionalRulesValidation(destDefConfig);
+  applyAdditionalRulesValidation(destDefConfig, accountDefinitions);
 
   return true;
 }

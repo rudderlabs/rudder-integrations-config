@@ -14,7 +14,8 @@
     "err": [
       " must have required property 'siteId'",
       " must have required property 'apiKey'",
-      " must have required property 'appApiKey'"
+      " must have required property 'appApiKey'",
+      " must match \"else\" schema"
     ]
   },
   {
@@ -123,6 +124,43 @@
     "err": [
       "consentManagement.warehouse.0 must have required property 'resolutionStrategy'",
       "consentManagement.warehouse.0 must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "Linked account only, no credentials",
+    "config": {
+      "rudderAccountId": "acc-123"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Linked account with region",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "region": "EU"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Linked account does not relax region enum",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "region": "IN"
+    },
+    "result": false,
+    "err": ["region must be equal to one of the allowed values"]
+  },
+  {
+    "testTitle": "Without a linked account, credentials stay required",
+    "config": {
+      "region": "US"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'siteId'",
+      " must have required property 'apiKey'",
+      " must have required property 'appApiKey'",
+      " must match \"else\" schema"
     ]
   }
 ]
