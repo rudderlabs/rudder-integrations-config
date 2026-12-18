@@ -7,26 +7,29 @@
     "result": true
   },
   {
-    "testTitle": "Account with region",
+    "testTitle": "Account with region is rejected (the account owns region)",
     "config": {
       "rudderAccountId": "acc-123",
       "region": "EU"
     },
-    "result": true
+    "result": false,
+    "err": [" must NOT have additional properties"]
   },
   {
-    "testTitle": "Account with an invalid region",
+    "testTitle": "Account with an inline region is rejected",
     "config": {
       "rudderAccountId": "acc-123",
       "region": "IN"
     },
     "result": false,
-    "err": ["region must be equal to one of the allowed values"]
+    "err": [" must NOT have additional properties"]
   },
   {
-    "testTitle": "Without an account",
+    "testTitle": "Without an account (other keys only)",
     "config": {
-      "region": "US"
+      "oneTrustCookieCategories": {
+        "warehouse": []
+      }
     },
     "result": false,
     "err": [" must have required property 'rudderAccountId'"]
@@ -51,8 +54,7 @@
     "config": {
       "siteId": "test-site-id",
       "apiKey": "test-api-key",
-      "appApiKey": "test-app-api-key",
-      "region": "US"
+      "appApiKey": "test-app-api-key"
     },
     "result": false,
     "err": [
