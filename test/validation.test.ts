@@ -396,6 +396,42 @@ describe('Validation Tests', () => {
     });
   });
 
+  describe('Customer.io Audience versioned destination', () => {
+    const directory = path.resolve('src/configurations/destinations/customerio_audience');
+    const root = readJson(path.join(directory, 'db-config.json'));
+    const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
+
+    it('keeps the supported v1 inline definition and links only the API key account in v2', () => {
+      expect(root.version).toBe('2.0');
+      expect(root.config.supportedAccountDefinitions.rudderAccountId).toEqual([
+        'DESTINATION_CUSTOMERIO_AUDIENCE_API_KEY',
+      ]);
+      expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
+      expect(archived.config.supportedAccountDefinitions).toBeUndefined();
+      expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
+    });
+
+    getIntegrationData('customerio_audience-v1', 'versions').forEach(
+      (td: Record<string, unknown>) => {
+        it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
+          const validateV1 = () =>
+            validateConfig(
+              'customerio_audience',
+              td.config as Record<string, unknown>,
+              'destinations',
+              true,
+              1,
+            );
+          if (td.result === true) {
+            expect(validateV1()).toBeUndefined();
+          } else {
+            expect(validateV1).toThrow(JSON.stringify(td.err));
+          }
+        });
+      },
+    );
+  });
+
   describe('Zendesk versioned destination', () => {
     const directory = path.resolve('src/configurations/destinations/zendesk');
     const root = readJson(path.join(directory, 'db-config.json'));
