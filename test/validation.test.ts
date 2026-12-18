@@ -448,6 +448,7 @@ describe('Validation Tests', () => {
 
         it('keeps the supported v1 inline definition and links only its own accounts in v2', () => {
           expect(root.version).toBe('2.0');
+          expect(accountDefinitions.length).toBeGreaterThan(0);
           expect([...root.config.supportedAccountDefinitions.rudderAccountId].sort()).toEqual(
             accountDefinitions.map((account) => account.name).sort(),
           );
