@@ -411,6 +411,19 @@ describe('Validation Tests', () => {
       expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
     });
 
+    it('gates v2 and its API key account while leaving v1 visible', () => {
+      const account = readJson(
+        path.join(directory, 'accounts/customerio_audience_api_key/db-config.json'),
+      );
+      const gate = {
+        flags: [{ name: 'AMP_enable-customerio-audience-v2-destination', value: false }],
+      };
+
+      expect(root.options.hidden.gate).toEqual(gate);
+      expect(account.displayOptions.hidden.gate).toEqual(gate);
+      expect(archived.options.hidden).toBeUndefined();
+    });
+
     getIntegrationData('customerio_audience-v1', 'versions').forEach(
       (td: Record<string, unknown>) => {
         it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
