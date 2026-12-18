@@ -382,67 +382,6 @@ describe('Validation Tests', () => {
         'No validation method found for definition http version 9',
       );
     });
-
-    getIntegrationData('http-v1', 'versions').forEach((td: Record<string, unknown>) => {
-      it(`v1 - ${td.testTitle}`, () => {
-        const validateV1 = () =>
-          validateConfig('http', td.config as Record<string, unknown>, 'destinations', true, 1);
-        if (td.result === true) {
-          expect(validateV1()).toBeUndefined();
-        } else {
-          expect(validateV1).toThrow(JSON.stringify(td.err));
-        }
-      });
-    });
-  });
-
-  describe('Customer.io Audience versioned destination', () => {
-    const directory = path.resolve('src/configurations/destinations/customerio_audience');
-    const root = readJson(path.join(directory, 'db-config.json'));
-    const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
-
-    it('keeps the supported v1 inline definition and links only the API key account in v2', () => {
-      expect(root.version).toBe('2.0');
-      expect(root.config.supportedAccountDefinitions.rudderAccountId).toEqual([
-        'DESTINATION_CUSTOMERIO_AUDIENCE_API_KEY',
-      ]);
-      expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
-      expect(archived.config.supportedAccountDefinitions).toBeUndefined();
-      expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
-    });
-
-    it('gates v2 and its API key account while leaving v1 visible', () => {
-      const account = readJson(
-        path.join(directory, 'accounts/customerio_audience_api_key/db-config.json'),
-      );
-      const gate = {
-        flags: [{ name: 'AMP_enable-customerio-audience-v2-destination', value: false }],
-      };
-
-      expect(root.options.hidden.gate).toEqual(gate);
-      expect(account.displayOptions.hidden.gate).toEqual(gate);
-      expect(archived.options.hidden).toBeUndefined();
-    });
-
-    getIntegrationData('customerio_audience-v1', 'versions').forEach(
-      (td: Record<string, unknown>) => {
-        it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
-          const validateV1 = () =>
-            validateConfig(
-              'customerio_audience',
-              td.config as Record<string, unknown>,
-              'destinations',
-              true,
-              1,
-            );
-          if (td.result === true) {
-            expect(validateV1()).toBeUndefined();
-          } else {
-            expect(validateV1).toThrow(JSON.stringify(td.err));
-          }
-        });
-      },
-    );
   });
 
   describe('Zendesk versioned destination', () => {
@@ -488,16 +427,62 @@ describe('Validation Tests', () => {
       expect(account.displayOptions.hidden.gate).toEqual(gate);
       expect(archived.options.hidden).toBeUndefined();
     });
+  });
 
-    getIntegrationData('zendesk-v1', 'versions').forEach((td: Record<string, unknown>) => {
-      it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
-        const validateV1 = () =>
-          validateConfig('zendesk', td.config as Record<string, unknown>, 'destinations', true, 1);
-        if (td.result === true) {
-          expect(validateV1()).toBeUndefined();
-        } else {
-          expect(validateV1).toThrow(JSON.stringify(td.err));
-        }
+  // Account-backed v2 destinations share one structure: an archived supported v1, a gated v2 root
+  // linked to every account in its accounts directory, and v1 fixtures in versions/<name>-v1.json.
+  describe('Versioned destinations with accounts', () => {
+    const versionedNames = ['customerio_audience', 'http', 'zendesk'];
+    // HTTP accounts are not gated: the gate lives on the destination only.
+    const ungatedAccounts = new Set(['http']);
+
+    versionedNames.forEach((name) => {
+      describe(name, () => {
+        const directory = path.resolve(`src/configurations/destinations/${name}`);
+        const root = readJson(path.join(directory, 'db-config.json'));
+        const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
+        const accountNames = fs.readdirSync(path.join(directory, 'accounts')).sort();
+        const accountDefinitions = accountNames.map((account) =>
+          readJson(path.join(directory, 'accounts', account, 'db-config.json')),
+        );
+
+        it('keeps the supported v1 inline definition and links only its own accounts in v2', () => {
+          expect(root.version).toBe('2.0');
+          expect([...root.config.supportedAccountDefinitions.rudderAccountId].sort()).toEqual(
+            accountDefinitions.map((account) => account.name).sort(),
+          );
+          expect(root.config.destConfig.defaultConfig).toContain('rudderAccountId');
+          expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
+          expect(archived.config.supportedAccountDefinitions).toBeUndefined();
+          expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
+        });
+
+        it('gates v2 and its accounts while leaving v1 visible', () => {
+          const gate = {
+            flags: [{ name: `AMP_enable-${name.replace(/_/g, '-')}-v2-destination`, value: false }],
+          };
+          expect(root.options.hidden.gate).toEqual(gate);
+          expect(archived.options.hidden).toBeUndefined();
+          accountDefinitions.forEach((account) => {
+            if (ungatedAccounts.has(name)) {
+              expect(account.displayOptions?.hidden).toBeUndefined();
+              return;
+            }
+            expect(account.displayOptions.hidden.gate).toEqual(gate);
+          });
+        });
+
+        getIntegrationData(`${name}-v1`, 'versions').forEach((td: Record<string, unknown>) => {
+          it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
+            const validateV1 = () =>
+              validateConfig(name, td.config as Record<string, unknown>, 'destinations', true, 1);
+            if (td.result === true) {
+              expect(validateV1()).toBeUndefined();
+            } else {
+              expect(validateV1).toThrow(JSON.stringify(td.err));
+            }
+          });
+        });
       });
     });
   });
