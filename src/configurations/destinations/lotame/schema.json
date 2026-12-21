@@ -106,7 +106,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -155,7 +156,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -163,7 +165,112 @@
             }
           }
         }
+      },
+      "bcpUrlSettingsPixel": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "bcpUrlTemplate": {
+              "type": "string",
+              "pattern": "^$|^https?://\\S{1,200}$"
+            }
+          }
+        }
+      },
+      "bcpUrlSettingsIframe": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "bcpUrlTemplate": {
+              "type": "string",
+              "pattern": "^$|^https?://\\S{1,200}$"
+            }
+          }
+        }
+      },
+      "dspUrlSettingsPixel": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dspUrlTemplate": {
+              "type": "string",
+              "pattern": "^$|^https?://\\S{1,200}$"
+            }
+          }
+        }
+      },
+      "dspUrlSettingsIframe": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dspUrlTemplate": {
+              "type": "string",
+              "pattern": "^$|^https?://\\S{1,200}$"
+            }
+          }
+        }
+      },
+      "mappings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^$|^[A-Za-z0-9_]{1,50}$"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^.{0,100}$"
+            }
+          }
+        }
+      },
+      "useNativeSDK": {
+        "type": "object",
+        "properties": {
+          "web": {
+            "type": "boolean"
+          },
+          "amp": {
+            "type": "boolean"
+          }
+        }
+      },
+      "eventFilteringOption": {
+        "type": "string",
+        "enum": ["disable", "whitelistedEvents", "blacklistedEvents"],
+        "default": "disable"
+      },
+      "whitelistedEvents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "eventName": {
+              "type": "string",
+              "pattern": "^(.{0,100})$"
+            }
+          }
+        }
+      },
+      "blacklistedEvents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "eventName": {
+              "type": "string",
+              "pattern": "^(.{0,100})$"
+            }
+          }
+        }
       }
-    }
+    },
+    "required": []
   }
 }

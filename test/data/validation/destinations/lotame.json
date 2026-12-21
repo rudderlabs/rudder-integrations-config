@@ -302,5 +302,101 @@
       "consentManagement.web.0 must have required property 'resolutionStrategy'",
       "consentManagement.web.0 must match \"then\" schema"
     ]
+  },
+  {
+    "testTitle": "With https and http URL templates, macros and empty rows",
+    "config": {
+      "bcpUrlSettingsPixel": [
+        {
+          "bcpUrlTemplate": "https://bcp.example.com/5/c=1234/rand={{random}}"
+        },
+        {
+          "bcpUrlTemplate": ""
+        }
+      ],
+      "bcpUrlSettingsIframe": [
+        {
+          "bcpUrlTemplate": "http://bcp.example.com/sync?uid={{userId}}"
+        }
+      ],
+      "dspUrlSettingsPixel": [
+        {
+          "dspUrlTemplate": "https://sync.example.com/match?pid=1234&r=${random}&redir=https%3A%2F%2Fpartner.example.net%2Fmap%3Fc%3D1234%26tpid%3D%24%7Buid%7D&uid={{userId}}"
+        }
+      ],
+      "dspUrlSettingsIframe": [
+        {
+          "dspUrlTemplate": ""
+        }
+      ],
+      "mappings": [
+        {
+          "key": "clientId",
+          "value": "123-456 abc"
+        },
+        {
+          "key": "",
+          "value": ""
+        }
+      ]
+    },
+    "result": true
+  },
+  {
+    "testTitle": "With URL templates that are not http or https URLs",
+    "config": {
+      "bcpUrlSettingsPixel": [
+        {
+          "bcpUrlTemplate": "ABCDEFG"
+        }
+      ],
+      "bcpUrlSettingsIframe": [
+        {
+          "bcpUrlTemplate": "ftp://example.com/sync"
+        }
+      ],
+      "dspUrlSettingsPixel": [
+        {
+          "dspUrlTemplate": "https://example.com/a b"
+        }
+      ],
+      "dspUrlSettingsIframe": [
+        {
+          "dspUrlTemplate": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "result": false,
+    "err": [
+      "bcpUrlSettingsPixel.0.bcpUrlTemplate must match pattern \"^$|^https?://\\S{1,200}$\"",
+      "bcpUrlSettingsIframe.0.bcpUrlTemplate must match pattern \"^$|^https?://\\S{1,200}$\"",
+      "dspUrlSettingsPixel.0.dspUrlTemplate must match pattern \"^$|^https?://\\S{1,200}$\"",
+      "dspUrlSettingsIframe.0.dspUrlTemplate must match pattern \"^$|^https?://\\S{1,200}$\""
+    ]
+  },
+  {
+    "testTitle": "With mapping keys that are not letters, numbers or underscores",
+    "config": {
+      "mappings": [
+        {
+          "key": "client(id",
+          "value": "1"
+        },
+        {
+          "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "value": "1"
+        },
+        {
+          "key": "clientId",
+          "value": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+        }
+      ]
+    },
+    "result": false,
+    "err": [
+      "mappings.0.key must match pattern \"^$|^[A-Za-z0-9_]{1,50}$\"",
+      "mappings.1.key must match pattern \"^$|^[A-Za-z0-9_]{1,50}$\"",
+      "mappings.2.value must match pattern \"^.{0,100}$\""
+    ]
   }
 ]
