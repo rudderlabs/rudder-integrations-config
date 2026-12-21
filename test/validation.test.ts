@@ -2882,7 +2882,7 @@ describe('Account Definition validation tests', () => {
         type: 'salesforce_bulk_upload',
         category: 'destination',
         authenticationType: 'oauth',
-        config: { optionFields: ['environment'], refreshOAuthToken: true },
+        config: { optionFields: ['environment', 'instance_url'], refreshOAuthToken: true },
       });
       expect(ui.uiConfig).toMatchObject({
         name: 'OAuth (External Client App)',
