@@ -434,6 +434,14 @@
 - Preserve the legacy string regexes for Zendesk persisted fields and its cloud-only connection modes when migrating the form. Zendesk v1 retains destination-form token credentials; do not introduce account-picker fields into this version.
 - In `ui-config.json` `consentSettingsTemplate`, represent `consents` with a `tagInput` using `tagKey: "consent"` to retain the saved array-of-`{consent: string}` shape; keep provider required in the UI as in the legacy form. In `schema.json`, omit `items.required` for legacy rows without a provider, but exclude the empty string from every provider enum so an explicitly blank provider is invalid.
 
+## SDK-7362 — Script URL Integrity Field Contracts
+
+- Keep all eleven optional `<urlKey>Integrity` SRI fields in `db-config.json` `includeKeys`. GA4, GA4 V2, Google Ads, and Adobe Analytics have form-builder `baseTemplate` hashes stored as flat strings in `destConfig.defaultConfig` and `schema.json`, beside their URL keys: web-scoping these hashes makes the webapp lose the saved value on reopen and overwrite it with `{}` on re-save. Rockerbox and the legacy-form destinations Appcues, GTM, Matomo, Post Affiliate Pro, and PostHog keep hashes in `destConfig.web`, with a root-level schema object containing a `web` string; leave URL keys in their existing sections. GA4 V2 keeps its hash definition-only because its URL has no visible UI field.
+- Match UI `regex` and schema `pattern` for all SRI fields: `^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$`. This permits empty or one to five unpadded SHA-384 hashes separated by single spaces; do not introduce other algorithms, padding, base64url characters, or template/env alternatives.
+- GA4 V2's `sdkBaseUrl` is absent from both `ui-config.json` and `ui-config.jt` despite existing in the destination definition/schema. Keep `sdkBaseUrlIntegrity` definition/schema-only rather than displaying an orphan hash input or exposing a previously hidden URL.
+- For URL-dependent hash input visibility, Rockerbox's prerequisite must check `customDomain.web` with `exists: true`, not the parent object or a flat key. Legacy Appcues, GTM, Post Affiliate Pro and PostHog keep their hash field visible without a flat URL prerequisite after web scoping; Matomo retains only its `matomoVersion=premise` prerequisite (see SDK-7362 review guidance in `feedback.md`).
+- GA4's `sdkBaseUrlIntegrity` UI uses one `baseTemplate` field with both a web device/hybrid `conditions` gate and a URL-existence `preRequisites` gate; preserve both on that field instead of duplicating the config key.
+
 ## INT-7750 — Zendesk OAuth Subdomain Validation
 
 - In the Zendesk OAuth account `src/configurations/destinations/zendesk/accounts/` schema, validate the `subdomain` option as a single DNS label with `^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`. Reject full `.zendesk.com` hosts, URLs, dots, whitespace, and leading or trailing hyphens; the account schema, not just the UI, owns this constraint.
@@ -453,6 +461,16 @@
 ## SFTP Source Public Beta Visibility
 
 - SFTP source is a public beta: keep `src/configurations/sources/sftp/db-config.json` `options.isBeta: true` (and its other options), but omit `options.hidden` so all workspaces see the source without `AMP_enable-sftp-source`. Do not remove the Beta badge as if this were GA.
+
+## RUD-3694 — MaxCompute Destination Public Beta Visibility
+
+- MaxCompute destination public beta supersedes the earlier INT-7507 destination-gate state: keep `src/configurations/destinations/maxcompute/db-config.json` `options.isBeta: true` and `options.icon: "maxcompute"`, but omit `options.hidden` so destination availability no longer depends on `AMP_enable-maxcompute-destination`.
+- Keep this destination visibility independent of the MaxCompute reverse-ETL source and its account, which remain gated on `AMP_enable-maxcompute-retl-source`; MaxCompute gate assertions in `test/validation.test.ts` concern that source/account, not the destination.
+
+## INT-7863 — Salesforce Bulk Upload OAuth V2 Compatibility
+
+- In `src/configurations/destinations/salesforce_bulk_upload/accounts/salesforce_bulk_upload_oauth_v2/{ui-config.json,schema.json}`, use the Salesforce OAuth V2 `environment` values `Production` and `Sandbox`; leave the legacy `salesforce_bulk_upload_oauth` lowercase `production`/`sandbox` values unchanged. The V2 rudder-auth implementation must consume the title-case values; confirm that cross-repository contract before deployment.
+- In `salesforce_bulk_upload_oauth/db-config.json` deprecation copy, describe the legacy Connected App as scheduled for retirement on 28 Feb 2027 and direct customers to the External Client App account option. Do not claim V1 reauthorization is already blocked or tell customers to delete still-in-use accounts.
 
 ## INT-7804 — Everflow Postback URL Copy Consistency
 

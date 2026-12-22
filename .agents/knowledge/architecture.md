@@ -190,6 +190,11 @@
 - The closed v2 root `schema.json` retains the other v1 persisted settings and their validation, including `sourceName`, the four existing toggles, `connectionMode`, `consentManagement`, `oneTrustCookieCategories`, and `ketchConsentPurposes`. Later review superseded the provider-less v2 consent assumption: v2 requires `provider` in each consent row, while the archived v1 schema still accepts provider-less rows. Do not allow old inline auth fields in v2 solely to accommodate migration; the external v1→v2 migration must supply the account reference while preserving the other settings.
 - Gate both the current v2 destination at `options.hidden.gate` and its Zendesk OAuth account at `displayOptions.hidden.gate` with `AMP_enable-zendesk-v2-destination` using a hide-when-false flag. Leave the archived v1 definition ungated so existing v1 availability is independent of the v2 rollout.
 
+## INT-7863 — Salesforce Bulk Upload OAuth Account Migration Boundary
+
+- `SALESFORCE_BULK_UPLOAD` links both `DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH` and the new `DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH_V2` through `src/configurations/destinations/salesforce_bulk_upload/db-config.json` `config.supportedAccountDefinitions.rudderAccountId`. Keep V1 available while existing destinations migrate; do not change the root destination `schema.json` or credential filtering just to add the account type.
+- The new account definition lives under `src/configurations/destinations/salesforce_bulk_upload/accounts/salesforce_bulk_upload_oauth_v2/`. Its initial `optionFields` include `environment` but not `instance_url`; moving `instance_url` into account options is reserved for INT-7860/INT-7861, not part of this account-type addition.
+
 ## INT-7804 — Everflow Advertiser Account Option
 
 - The optional Everflow Postback `advertiserId` is an account option under `src/configurations/destinations/everflow/accounts/everflow_postback/`, declared in the account `db-config.json` `optionFields`, validated in its `schema.json`, and rendered in its `ui-config.json`. Mirror it in destination `db-config.json` `config.destConfig.defaultConfig` for workspace filtering; do not add it as an inline field to the closed destination `schema.json`.

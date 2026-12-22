@@ -22,17 +22,7 @@
           ],
           "defaultOption": { "name": "Service Account Key", "value": "serviceAccountKey" },
           "required": false,
-          "footerNote": "Choose how RudderStack authenticates to Google Cloud Pub/Sub",
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "workloadIdentityFederation" }],
-            "featureFlags": [
-              {
-                "configKey": "AMP_enable-googlepubsub-workload-identity-federation",
-                "value": true
-              }
-            ],
-            "prerequisitesCondition": "or"
-          }
+          "footerNote": "Choose how RudderStack authenticates to Google Cloud Pub/Sub"
         },
         {
           "type": "textareaInput",
@@ -43,13 +33,7 @@
           "required": true,
           "footerNote": "Create a service account in your GCP project with the Pub/Sub Publisher role. The credentials JSON is used by the client library to access the Pub/Sub API",
           "secret": true,
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "serviceAccountKey" }],
-            "featureFlags": [
-              { "configKey": "AMP_enable-googlepubsub-workload-identity-federation" }
-            ],
-            "prerequisitesCondition": "or"
-          }
+          "preRequisiteField": [{ "name": "authMethod", "selectedValue": "serviceAccountKey" }]
         },
         {
           "type": "textInput",
@@ -60,15 +44,9 @@
           "placeholder": "e.g: 123456789012",
           "required": true,
           "footerNote": "Workload Identity Federation authenticates through a pool in your GCP project. Scope the GCP trust grant to assumed-role/data-plane-service-account/<workspaceID> (replace <workspaceID> with your RudderStack workspace ID), not the whole role. Grant the federated principal the Pub/Sub Publisher role. You can optionally impersonate your service account, so no key is stored",
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "workloadIdentityFederation" }],
-            "featureFlags": [
-              {
-                "configKey": "AMP_enable-googlepubsub-workload-identity-federation",
-                "value": true
-              }
-            ]
-          }
+          "preRequisiteField": [
+            { "name": "authMethod", "selectedValue": "workloadIdentityFederation" }
+          ]
         },
         {
           "type": "textInput",
@@ -78,15 +56,9 @@
           "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
           "placeholder": "e.g: rudderstack-pool",
           "required": true,
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "workloadIdentityFederation" }],
-            "featureFlags": [
-              {
-                "configKey": "AMP_enable-googlepubsub-workload-identity-federation",
-                "value": true
-              }
-            ]
-          }
+          "preRequisiteField": [
+            { "name": "authMethod", "selectedValue": "workloadIdentityFederation" }
+          ]
         },
         {
           "type": "textInput",
@@ -96,15 +68,9 @@
           "regexErrorMessage": "Enter 4–32 lowercase letters, digits or hyphens, without gcp-",
           "placeholder": "e.g: rudderstack-aws",
           "required": true,
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "workloadIdentityFederation" }],
-            "featureFlags": [
-              {
-                "configKey": "AMP_enable-googlepubsub-workload-identity-federation",
-                "value": true
-              }
-            ]
-          }
+          "preRequisiteField": [
+            { "name": "authMethod", "selectedValue": "workloadIdentityFederation" }
+          ]
         },
         {
           "type": "textInput",
@@ -115,15 +81,9 @@
           "placeholder": "e.g: rudderstack@my-project.iam.gserviceaccount.com",
           "required": false,
           "footerNote": "Required only for service account impersonation. Leave empty if you use federated identities.",
-          "preRequisites": {
-            "fields": [{ "configKey": "authMethod", "value": "workloadIdentityFederation" }],
-            "featureFlags": [
-              {
-                "configKey": "AMP_enable-googlepubsub-workload-identity-federation",
-                "value": true
-              }
-            ]
-          }
+          "preRequisiteField": [
+            { "name": "authMethod", "selectedValue": "workloadIdentityFederation" }
+          ]
         },
         {
           "type": "dynamicForm",

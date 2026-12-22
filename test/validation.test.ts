@@ -382,18 +382,6 @@ describe('Validation Tests', () => {
         'No validation method found for definition http version 9',
       );
     });
-
-    getIntegrationData('http-v1', 'versions').forEach((td: Record<string, unknown>) => {
-      it(`v1 - ${td.testTitle}`, () => {
-        const validateV1 = () =>
-          validateConfig('http', td.config as Record<string, unknown>, 'destinations', true, 1);
-        if (td.result === true) {
-          expect(validateV1()).toBeUndefined();
-        } else {
-          expect(validateV1).toThrow(JSON.stringify(td.err));
-        }
-      });
-    });
   });
 
   describe('Zendesk versioned destination', () => {
@@ -439,16 +427,63 @@ describe('Validation Tests', () => {
       expect(account.displayOptions.hidden.gate).toEqual(gate);
       expect(archived.options.hidden).toBeUndefined();
     });
+  });
 
-    getIntegrationData('zendesk-v1', 'versions').forEach((td: Record<string, unknown>) => {
-      it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
-        const validateV1 = () =>
-          validateConfig('zendesk', td.config as Record<string, unknown>, 'destinations', true, 1);
-        if (td.result === true) {
-          expect(validateV1()).toBeUndefined();
-        } else {
-          expect(validateV1).toThrow(JSON.stringify(td.err));
-        }
+  // Account-backed v2 destinations share one structure: an archived supported v1, a gated v2 root
+  // linked to every account in its accounts directory, and v1 fixtures in versions/<name>-v1.json.
+  describe('Versioned destinations with accounts', () => {
+    const versionedNames = ['customerio_audience', 'http', 'zendesk'];
+    // HTTP accounts are not gated: the gate lives on the destination only.
+    const ungatedAccounts = new Set(['http']);
+
+    versionedNames.forEach((name) => {
+      describe(name, () => {
+        const directory = path.resolve(`src/configurations/destinations/${name}`);
+        const root = readJson(path.join(directory, 'db-config.json'));
+        const archived = readJson(path.join(directory, 'versions/1/db-config.json'));
+        const accountNames = fs.readdirSync(path.join(directory, 'accounts')).sort();
+        const accountDefinitions = accountNames.map((account) =>
+          readJson(path.join(directory, 'accounts', account, 'db-config.json')),
+        );
+
+        it('keeps the supported v1 inline definition and links only its own accounts in v2', () => {
+          expect(root.version).toBe('2.0');
+          expect(accountDefinitions.length).toBeGreaterThan(0);
+          expect([...root.config.supportedAccountDefinitions.rudderAccountId].sort()).toEqual(
+            accountDefinitions.map((account) => account.name).sort(),
+          );
+          expect(root.config.destConfig.defaultConfig).toContain('rudderAccountId');
+          expect(archived).toMatchObject({ version: '1.0', status: 'supported' });
+          expect(archived.config.supportedAccountDefinitions).toBeUndefined();
+          expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
+        });
+
+        it('gates v2 and its accounts while leaving v1 visible', () => {
+          const gate = {
+            flags: [{ name: `AMP_enable-${name.replace(/_/g, '-')}-v2-destination`, value: false }],
+          };
+          expect(root.options.hidden.gate).toEqual(gate);
+          expect(archived.options.hidden).toBeUndefined();
+          accountDefinitions.forEach((account) => {
+            if (ungatedAccounts.has(name)) {
+              expect(account.displayOptions?.hidden).toBeUndefined();
+              return;
+            }
+            expect(account.displayOptions.hidden.gate).toEqual(gate);
+          });
+        });
+
+        getIntegrationData(`${name}-v1`, 'versions').forEach((td: Record<string, unknown>) => {
+          it(`v1 - ${td.testTitle || 'legacy config'}`, () => {
+            const validateV1 = () =>
+              validateConfig(name, td.config as Record<string, unknown>, 'destinations', true, 1);
+            if (td.result === true) {
+              expect(validateV1()).toBeUndefined();
+            } else {
+              expect(validateV1).toThrow(JSON.stringify(td.err));
+            }
+          });
+        });
       });
     });
   });
@@ -585,64 +620,51 @@ describe('Validation Tests', () => {
 });
 
 describe('Google Cloud Pub/Sub destination UI config', () => {
-  it('gates WIF fields while retaining credentials when the flag is off', () => {
+  it('shows credentials or WIF fields based on the authentication method alone', () => {
     const { fields } = readJson('src/configurations/destinations/googlepubsub/ui-config.json')
       .uiConfig[0];
     const byValue = Object.fromEntries(
       fields.map((field: { value: string }) => [field.value, field]),
     );
-    const featureFlag = 'AMP_enable-googlepubsub-workload-identity-federation';
     const wifKeys = [
       'workloadIdentityProjectNumber',
       'workloadIdentityPoolId',
       'workloadIdentityProviderId',
       'workloadIdentityTargetServiceAccount',
     ];
-    expect(byValue.authMethod).toMatchObject({
-      defaultOption: { value: 'serviceAccountKey' },
-      preRequisites: {
-        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
-        featureFlags: [{ configKey: featureFlag, value: true }],
-        prerequisitesCondition: 'or',
-      },
+    expect(byValue.authMethod.defaultOption).toEqual({
+      name: 'Service Account Key',
+      value: 'serviceAccountKey',
     });
-    expect(byValue.credentials).toMatchObject({
-      required: true,
-      secret: true,
-      preRequisites: {
-        fields: [{ configKey: 'authMethod', value: 'serviceAccountKey' }],
-        featureFlags: [{ configKey: featureFlag }],
-        prerequisitesCondition: 'or',
-      },
-    });
+    expect(byValue.authMethod.preRequisites).toBeUndefined();
+    expect(byValue.credentials).toMatchObject({ required: true, secret: true });
+    // preRequisiteField (not preRequisites.fields) so the schema generator emits the
+    // conditional allOf that schema.json contains.
+    expect(byValue.credentials.preRequisites).toBeUndefined();
+    expect(byValue.credentials.preRequisiteField).toEqual([
+      { name: 'authMethod', selectedValue: 'serviceAccountKey' },
+    ]);
     wifKeys.forEach((key) => {
-      expect(byValue[key].preRequisites).toEqual({
-        fields: [{ configKey: 'authMethod', value: 'workloadIdentityFederation' }],
-        featureFlags: [{ configKey: featureFlag, value: true }],
-      });
+      expect(byValue[key].preRequisites).toBeUndefined();
+      expect(byValue[key].preRequisiteField).toEqual([
+        { name: 'authMethod', selectedValue: 'workloadIdentityFederation' },
+      ]);
     });
+    expect(JSON.stringify(fields)).not.toContain('AMP_enable-googlepubsub');
     expect(byValue.workloadIdentityTargetServiceAccount.required).toBe(false);
     expect(byValue.workloadIdentityProjectNumber.footerNote).toContain(
       'assumed-role/data-plane-service-account/<workspaceID>',
     );
     expect(byValue.workloadIdentityProjectNumber.footerNote).toContain('Pub/Sub Publisher');
-    const visible = (authMethod: string | undefined, featureEnabled: boolean | undefined) =>
+    const visible = (authMethod: string) =>
       ['authMethod', 'credentials', ...wifKeys].filter((key) =>
-        isFieldVisible(byValue[key], {
-          featureFlag,
-          featureEnabled,
-          config: { authMethod },
-        }),
+        (byValue[key].preRequisiteField ?? []).every(
+          ({ name, selectedValue }: { name: string; selectedValue: string }) =>
+            ({ authMethod }[name] === selectedValue),
+        ),
       );
-    [undefined, false].forEach((featureEnabled) => {
-      expect(visible(undefined, featureEnabled)).toEqual(['credentials']);
-      expect(visible('workloadIdentityFederation', featureEnabled)).toEqual([
-        'authMethod',
-        'credentials',
-      ]);
-    });
-    expect(visible('serviceAccountKey', true)).toEqual(['authMethod', 'credentials']);
-    expect(visible('workloadIdentityFederation', true)).toEqual(['authMethod', ...wifKeys]);
+    expect(visible('serviceAccountKey')).toEqual(['authMethod', 'credentials']);
+    expect(visible('workloadIdentityFederation')).toEqual(['authMethod', ...wifKeys]);
   });
 });
 
@@ -683,6 +705,117 @@ describe('HTTP versioned authentication definitions', () => {
       expect(validate({})).toBe(field === 'password');
     },
   );
+});
+
+describe('Script URL integrity storage shape', () => {
+  const sharedHashes = [
+    ['adobe_analytics', 'proxyNormalUrlIntegrity', 'proxyNormalUrl'],
+    ['adobe_analytics', 'proxyHeartbeatUrlIntegrity', 'proxyHeartbeatUrl'],
+    ['ga4', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['ga4_v2', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+    ['googleads', 'sdkBaseUrlIntegrity', 'sdkBaseUrl'],
+  ];
+  const webHashes = [
+    ['rockerbox', 'customDomainIntegrity'],
+    ['appcues', 'nativeSdkUrlIntegrity'],
+    ['gtm', 'serverUrlIntegrity'],
+    ['matomo', 'premiseUrlIntegrity'],
+    ['post_affiliate_pro', 'urlIntegrity'],
+    ['posthog', 'yourInstanceIntegrity'],
+  ];
+
+  it.each(sharedHashes)(
+    '%s stores %s as a flat shared setting beside %s',
+    (destination, key, url) => {
+      const root = `src/configurations/destinations/${destination}`;
+      const { destConfig } = readJson(`${root}/db-config.json`).config;
+      const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+      expect(destConfig.defaultConfig).toEqual(expect.arrayContaining([url, key]));
+      expect(destConfig.web ?? []).not.toContain(key);
+      expect(property).toMatchObject({ type: 'string', pattern: expect.any(String) });
+      expect(property.properties).toBeUndefined();
+    },
+  );
+
+  it.each(webHashes)('%s keeps %s scoped to web', (destination, key) => {
+    const root = `src/configurations/destinations/${destination}`;
+    const { destConfig } = readJson(`${root}/db-config.json`).config;
+    const property = readJson(`${root}/schema.json`).configSchema.properties[key];
+    expect(destConfig.web).toContain(key);
+    expect(destConfig.defaultConfig ?? []).not.toContain(key);
+    expect(property).toMatchObject({
+      type: 'object',
+      properties: { web: { type: 'string', pattern: expect.any(String) } },
+    });
+  });
+});
+
+describe('Script URL integrity help text', () => {
+  const hashNote =
+    "Optional. Subresource Integrity (SRI) SHA384 hash of the script at the specified URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.";
+  const urlRecommendation =
+    'We recommend also setting the hash field so that we can verify its integrity.';
+  const hashValidationMessage = 'Enter up to 5 sha384 hashes (sha384-<hash>).';
+  const chips = {
+    regex: '^sha384-[A-Za-z0-9+/]{64}$',
+    regexErrorMessage: 'Invalid hash. Enter a sha384 hash (sha384-<hash>).',
+    maxTextLength: 15,
+  };
+  const guide =
+    'https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy';
+  const urlKeysByDestination: Record<string, string[]> = {
+    adobe_analytics: ['proxyNormalUrl', 'proxyHeartbeatUrl'],
+    appcues: ['nativeSdkUrl'],
+    ga4: ['sdkBaseUrl'],
+    googleads: ['sdkBaseUrl'],
+    gtm: ['serverUrl'],
+    matomo: ['premiseUrl'],
+    post_affiliate_pro: ['url'],
+    posthog: ['yourInstance'],
+    rockerbox: ['customDomain'],
+  };
+
+  const getFields = (value: unknown): Record<string, unknown>[] => {
+    if (Array.isArray(value)) {
+      return value.flatMap(getFields);
+    }
+    if (value && typeof value === 'object') {
+      const field = value as Record<string, unknown>;
+      return [field, ...Object.values(field).flatMap(getFields)];
+    }
+    return [];
+  };
+
+  Object.entries(urlKeysByDestination).forEach(([destination, urlKeys]) => {
+    it(`${destination} shows the approved guidance and guide link beside each URL and hash`, () => {
+      const ui = readJson(`src/configurations/destinations/${destination}/ui-config.json`);
+      const fields = getFields(ui).filter((field) => field.type === 'textInput');
+      urlKeys.forEach((urlKey) => {
+        const fieldFor = (key: string) =>
+          fields.find((field) => (field.configKey ?? field.value) === key);
+        const hash = fieldFor(`${urlKey}Integrity`);
+        const url = fieldFor(urlKey);
+        expect(hash).toBeDefined();
+        expect(url).toBeDefined();
+        const hashNoteValue = hash?.note ?? hash?.footerNote;
+        const urlNoteValue = url?.note ?? url?.footerNote;
+        const noteText = (value: unknown) => (Array.isArray(value) ? value[0] : value);
+        const noteLink = (field: Record<string, unknown>, value: unknown) =>
+          Array.isArray(value) ? value[1] : field.footerURL;
+        expect(noteText(hashNoteValue)).toBe(hashNote);
+        expect(hash?.regexErrorMessage).toBe(hashValidationMessage);
+        expect(hash?.chips).toEqual(chips);
+        expect(hash?.regex).toBe('^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$');
+        const urlText = noteText(urlNoteValue) as string;
+        expect(urlText.endsWith(urlRecommendation)).toBe(true);
+        if (urlText !== urlRecommendation) {
+          expect(urlText).toContain(`. ${urlRecommendation}`);
+        }
+        expect(noteLink(hash!, hashNoteValue)).toEqual({ text: 'Learn more', link: guide });
+        expect(noteLink(url!, urlNoteValue)).toEqual({ text: 'Learn more', link: guide });
+      });
+    });
+  });
 });
 
 describe('Google Ads Offline Conversions UI config', () => {
@@ -2732,6 +2865,106 @@ describe('Account Definition validation tests', () => {
     await expect(validateAccountDefinitions(account)).resolves.toBe(true);
   });
 
+  describe('Salesforce Bulk Upload OAuth account types', () => {
+    const base = 'src/configurations/destinations/salesforce_bulk_upload';
+    const v1 = `${base}/accounts/salesforce_bulk_upload_oauth`;
+    const v2 = `${base}/accounts/salesforce_bulk_upload_oauth_v2`;
+
+    it('registers both accounts without changing the destination account reference', () => {
+      const destination = readJson(`${base}/db-config.json`);
+      expect(destination.config.supportedAccountDefinitions.rudderAccountId).toEqual([
+        'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH',
+        'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH_V2',
+      ]);
+      expect(destination.config.destConfig.defaultConfig).toContain('rudderAccountId');
+      expect(readJson(`${base}/schema.json`).configSchema.required).toContain('rudderAccountId');
+    });
+
+    it('requires a provider in each consent block without requiring custom-only fields for other providers', () => {
+      const schema = readJson(`${base}/schema.json`).configSchema;
+      const validate = compileAccountSchemaWithErrorMessages(schema);
+      expect(validate({ rudderAccountId: 'account', consentManagement: { warehouse: [{}] } })).toBe(
+        false,
+      );
+      expect(
+        validate({
+          rudderAccountId: 'account',
+          consentManagement: { warehouse: [{ provider: 'oneTrust' }] },
+        }),
+      ).toBe(true);
+      expect(
+        validate({
+          rudderAccountId: 'account',
+          consentManagement: { warehouse: [{ provider: 'custom' }] },
+        }),
+      ).toBe(false);
+    });
+
+    it('deprecates the legacy Connected App without changing its environment values', async () => {
+      const definition = readJson(`${v1}/db-config.json`);
+      const ui = readJson(`${v1}/ui-config.json`).uiConfig;
+      expect(definition.name).toBe('DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH');
+      expect(definition.displayOptions).toMatchObject({
+        deprecated: true,
+        deprecationLabel: expect.stringContaining('OAuth (External Client App)'),
+        deprecationBannerMessage: expect.stringContaining('28 Feb 2027'),
+        deprecationBannerDescription: expect.stringContaining('Switch account'),
+      });
+      expect(ui).toMatchObject({ name: 'OAuth (Connected App - Legacy)', recommended: false });
+      expect(readJson(`${v1}/schema.json`).optionsSchema.properties.environment.enum).toEqual([
+        'production',
+        'sandbox',
+      ]);
+      await expect(validateAccountDefinitions(definition)).resolves.toBe(true);
+    });
+
+    it('defines a recommended ECA OAuth account with valid account metadata and UI', async () => {
+      const definition = readJson(`${v2}/db-config.json`);
+      const ui = readJson(`${v2}/ui-config.json`);
+      const schema = readJson(`${v2}/schema.json`);
+      expect(definition).toMatchObject({
+        name: 'DESTINATION_SALESFORCE_BULK_UPLOAD_OAUTH_V2',
+        type: 'salesforce_bulk_upload',
+        category: 'destination',
+        authenticationType: 'oauth',
+        config: { optionFields: ['environment'], refreshOAuthToken: true },
+      });
+      expect(ui.uiConfig).toMatchObject({
+        name: 'OAuth (External Client App)',
+        isOAuth: true,
+        description: expect.stringContaining('External Client App (ECA)'),
+        recommended: true,
+      });
+      await expect(validateAccountDefinitions(definition)).resolves.toBe(true);
+      [
+        [ui, 'account-ui-config-schema.json'],
+        [schema, 'account-schema-schema.json'],
+      ].forEach(([config, metaSchema]) => {
+        const validate = compileAccountSchema(readJson(`src/schemas/account/${metaSchema}`));
+        expect(validate(config)).toBe(true);
+        expect(validate.errors).toBeNull();
+      });
+    });
+
+    it('keeps the ECA environment choices, defaults and validation in sync', () => {
+      const field = readJson(`${v2}/ui-config.json`).uiConfig.form.fields[1];
+      const option = readJson(`${v2}/schema.json`).optionsSchema.properties.environment;
+      const validate = compileAccountSchema(readJson(`${v2}/schema.json`).optionsSchema);
+      expect(field).toMatchObject({ component: 'selectField', key: ['options', 'environment'] });
+      expect(field.options.map(({ value }: { value: string }) => value)).toEqual(option.enum);
+      expect(field.default).toBe(option.default);
+      option.enum.forEach((environment: string) => {
+        expect(validate({ environment })).toBe(true);
+      });
+      const defaulted: Record<string, string> = {};
+      expect(validate(defaulted)).toBe(true);
+      expect(defaulted.environment).toBe(field.default);
+      ['production', 'sandbox', 'invalid'].forEach((environment) => {
+        expect(validate({ environment })).toBe(false);
+      });
+    });
+  });
+
   it.each([
     {
       field: 'deprecationBannerMessage',
@@ -3634,7 +3867,7 @@ describe('HS_AUDIENCE destination definition', () => {
       secretKeys: ['accessToken'],
     });
     expect(destDefConfig.options).toMatchObject({
-      isBeta: true,
+      isBeta: false,
       icon: 'hubspot',
     });
   });

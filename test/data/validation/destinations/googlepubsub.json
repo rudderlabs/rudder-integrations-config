@@ -34,10 +34,7 @@
       "authMethod": "serviceAccountKey"
     },
     "result": false,
-    "err": [
-      " Service Account Key authentication requires credentials.",
-      " must match \"else\" schema"
-    ]
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
   },
   {
     "testTitle": "WIF without credentials or impersonation",
@@ -71,10 +68,7 @@
       "workloadIdentityProviderId": "rudderstack-aws"
     },
     "result": false,
-    "err": [
-      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
-      " must match \"then\" schema"
-    ]
+    "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
   },
   {
     "testTitle": "WIF missing its provider ID",
@@ -86,7 +80,7 @@
     },
     "result": false,
     "err": [
-      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      " must have required property 'workloadIdentityProviderId'",
       " must match \"then\" schema"
     ]
   },
@@ -101,7 +95,7 @@
     },
     "result": false,
     "err": [
-      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
       " must match \"then\" schema"
     ]
   },
@@ -142,7 +136,7 @@
     },
     "result": false,
     "err": [
-      " Workload Identity Federation requires a valid project number, pool ID and provider ID.",
+      "workloadIdentityPoolId must match pattern \"^(?!gcp-)[a-z0-9-]{4,32}$\"",
       " must match \"then\" schema"
     ]
   },
@@ -166,6 +160,7 @@
     "err": [" must have required property 'projectId'"]
   },
   {
+    "testTitle": "A config without authMethod does not require credentials (existing destinations always store them)",
     "config": {
       "projectId": "sampleIdnew",
       "eventToTopicMap": [
@@ -181,11 +176,7 @@
         }
       ]
     },
-    "result": false,
-    "err": [
-      " Service Account Key authentication requires credentials.",
-      " must match \"else\" schema"
-    ]
+    "result": true
   },
   {
     "testTitle": "With valid multiple consent management providers config",

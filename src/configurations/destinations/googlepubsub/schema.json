@@ -8,25 +8,10 @@
         "type": "string",
         "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{1,100})$"
       },
-      "credentials": {
-        "type": "string"
-      },
       "authMethod": {
         "type": "string",
         "enum": ["serviceAccountKey", "workloadIdentityFederation"],
         "default": "serviceAccountKey"
-      },
-      "workloadIdentityProjectNumber": {
-        "type": "string"
-      },
-      "workloadIdentityPoolId": {
-        "type": "string"
-      },
-      "workloadIdentityProviderId": {
-        "type": "string"
-      },
-      "workloadIdentityTargetServiceAccount": {
-        "type": "string"
       },
       "eventToTopicMap": {
         "type": "array",
@@ -242,7 +227,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -291,7 +277,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -340,7 +327,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -389,7 +377,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -438,7 +427,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -487,7 +477,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -536,7 +527,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -585,7 +577,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -634,7 +627,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -683,7 +677,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -732,7 +727,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -781,7 +777,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -830,7 +827,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -1038,14 +1036,41 @@
       {
         "if": {
           "properties": {
-            "authMethod": { "const": "workloadIdentityFederation" }
+            "authMethod": {
+              "const": "serviceAccountKey"
+            }
           },
           "required": ["authMethod"]
         },
         "then": {
           "properties": {
-            "workloadIdentityProjectNumber": { "type": "string", "pattern": "^[0-9]{1,20}$" },
-            "workloadIdentityPoolId": { "type": "string", "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$" },
+            "credentials": {
+              "type": "string",
+              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.+"
+            }
+          },
+          "required": ["credentials"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "authMethod": {
+              "const": "workloadIdentityFederation"
+            }
+          },
+          "required": ["authMethod"]
+        },
+        "then": {
+          "properties": {
+            "workloadIdentityProjectNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "workloadIdentityPoolId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
             "workloadIdentityProviderId": {
               "type": "string",
               "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
@@ -1059,18 +1084,7 @@
             "workloadIdentityProjectNumber",
             "workloadIdentityPoolId",
             "workloadIdentityProviderId"
-          ],
-          "errorMessage": "Workload Identity Federation requires a valid project number, pool ID and provider ID."
-        },
-        "else": {
-          "properties": {
-            "credentials": {
-              "type": "string",
-              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.+"
-            }
-          },
-          "required": ["credentials"],
-          "errorMessage": "Service Account Key authentication requires credentials."
+          ]
         }
       }
     ]

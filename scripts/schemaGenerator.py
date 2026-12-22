@@ -311,6 +311,14 @@ def generate_schema_for_dynamic_data_select(field, dbConfig, schema_field_name):
     return dynamicDataSelectSchemaObj
 
 
+def generate_schema_for_nested_select(field, dbConfig, schema_field_name):
+    """Creates a schema object for a nestedSelect field: the selected option's value, a string."""
+    nestedSelectSchemaObj = {"type": FieldTypeEnum.STRING.value}
+    if "regex" in field:
+        nestedSelectSchemaObj["pattern"] = generalize_regex_pattern(field)
+    return nestedSelectSchemaObj
+
+
 def generate_schema_for_account_management_input(field, dbConfig, schema_field_name):
     """Creates a schema object for an accountManagementInput field.
 
@@ -1746,6 +1754,7 @@ uiTypetoSchemaFn = {
     "mapping": generate_schema_for_mapping,
     "dynamicSelectForm": generate_schema_for_dynamic_select_form,
     "dynamicDataSelect": generate_schema_for_dynamic_data_select,
+    "nestedSelect": generate_schema_for_nested_select,
     "tagInput": generate_schema_for_tag_input,
     "timeRangePicker": generate_schema_for_time_range_picker,
     "timePicker": generate_schema_for_time_picker,

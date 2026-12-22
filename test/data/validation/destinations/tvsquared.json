@@ -319,5 +319,48 @@
       "consentManagement.web.0 must have required property 'resolutionStrategy'",
       "consentManagement.web.0 must match \"then\" schema"
     ]
+  },
+  {
+    "testTitle": "With a numeric client ID",
+    "config": {
+      "brandId": "TV-12345678-1",
+      "clientId": "1234"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "With a client ID that has a regional suffix",
+    "config": {
+      "brandId": "TV-12345678-1",
+      "clientId": "12345.us"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "With a client ID that adds user info to the script host",
+    "config": {
+      "brandId": "TV-12345678-1",
+      "clientId": "@evil.example/"
+    },
+    "result": false,
+    "err": ["clientId must match pattern \"^[A-Za-z0-9.-]{1,100}$\""]
+  },
+  {
+    "testTitle": "With a client ID that ends the script host early",
+    "config": {
+      "brandId": "TV-12345678-1",
+      "clientId": "evil.example/x?"
+    },
+    "result": false,
+    "err": ["clientId must match pattern \"^[A-Za-z0-9.-]{1,100}$\""]
+  },
+  {
+    "testTitle": "With an empty client ID",
+    "config": {
+      "brandId": "TV-12345678-1",
+      "clientId": ""
+    },
+    "result": false,
+    "err": ["clientId must match pattern \"^[A-Za-z0-9.-]{1,100}$\""]
   }
 ]
