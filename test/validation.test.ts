@@ -1820,7 +1820,7 @@ describe('Account Definition validation tests', () => {
   });
 
   describe('Everflow Postback account options', () => {
-    const { optionsSchema } = getAccountDefinitionSchema(
+    const { optionsSchema, secretSchema } = getAccountDefinitionSchema(
       'everflow',
       'everflow_postback',
       'destinations',
@@ -1837,11 +1837,14 @@ describe('Account Definition validation tests', () => {
       const ui = readJson(
         'src/configurations/destinations/everflow/accounts/everflow_postback/ui-config.json',
       ).uiConfig;
-      expect(account.config.optionFields).toEqual(Object.keys(optionsSchema.properties));
+      expect([...account.config.optionFields].sort()).toEqual(
+        Object.keys(optionsSchema.properties).sort(),
+      );
       expect(optionsSchema.required).not.toContain('advertiserId');
       expect(destination.config.destConfig.defaultConfig).toContain('advertiserId');
       expect(account.config.secretFields).not.toContain('advertiserId');
       expect(destination.config.secretKeys).not.toContain('advertiserId');
+      expect(Object.keys(secretSchema.properties ?? {})).not.toContain('advertiserId');
       expect(ui.description).toContain('Global Postback URL');
       expect(ui.form.fields).toContainEqual(
         expect.objectContaining({
@@ -1851,6 +1854,11 @@ describe('Account Definition validation tests', () => {
           note: expect.stringContaining('Advertisers → [Advertiser]'),
         }),
       );
+      const advertiserField = ui.form.fields.find(
+        (field: { key?: string | string[] }) =>
+          [field.key].flat().join('.') === 'options.advertiserId',
+      );
+      expect(advertiserField?.secret).not.toBe(true);
     });
 
     cases.forEach((td: Record<string, unknown>) => {
