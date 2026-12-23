@@ -1054,6 +1054,40 @@ def generate_if_object(preRequisiteField, isV2=False):
     return ifObj
 
 
+def get_single_select_defaults(uiConfig, schema_field_name):
+    """Returns the default option of each optional single-value singleSelect, keyed by field name.
+
+    Required selects are left out: the UI always saves them, so a config never lacks them.
+    """
+    defaults = {}
+    for group in uiConfig:
+        for field in group.get("fields", []):
+            if (
+                field.get("type") != "singleSelect"
+                or field.get("mode") == "multiple"
+                or field.get("required") == True
+            ):
+                continue
+            defaultOption = field.get("defaultOption")
+            if isinstance(defaultOption, dict) and "value" in defaultOption:
+                defaults[field[schema_field_name]] = defaultOption["value"]
+    return defaults
+
+
+def match_absent_default(ifObj, singleSelectDefaults):
+    """Lets an if condition on a singleSelect's default option also match when the field is absent.
+
+    Configs saved before the field existed have no value for it and are treated as its default.
+    The validator fills in that default only after allOf runs, so the condition must not require it.
+    """
+    ifObj["required"] = [
+        key
+        for key in ifObj["required"]
+        if key not in singleSelectDefaults
+        or ifObj["properties"][key].get("const") != singleSelectDefaults[key]
+    ]
+
+
 def generate_schema_for_allOf(uiConfig, dbConfig, schema_field_name):
     """Creates the allOf structure of schema, empty if not required.
     - Finds the list of unique preRequisiteFields.
@@ -1072,8 +1106,10 @@ def generate_schema_for_allOf(uiConfig, dbConfig, schema_field_name):
     """
     allOfItemList = []
     preRequisiteFieldsList = get_unique_pre_requisite_fields(uiConfig)
+    singleSelectDefaults = get_single_select_defaults(uiConfig, schema_field_name)
     for preRequisiteField in preRequisiteFieldsList:
         ifObj = generate_if_object(preRequisiteField)
+        match_absent_default(ifObj, singleSelectDefaults)
         thenObj = {"properties": {}, "required": []}
         allOfItemObj = {"if": ifObj}
         for group in uiConfig:
