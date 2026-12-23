@@ -1,0 +1,212 @@
+[
+  {
+    "testTitle": "valid device-mode config with SmartCode on",
+    "config": {
+      "accountId": "654331",
+      "loadSmartCode": {
+        "web": true
+      },
+      "settingsTolerance": {
+        "web": "2000"
+      },
+      "eventFilteringOption": "disable",
+      "useNativeSDK": {
+        "web": true
+      },
+      "connectionMode": {
+        "web": "device"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "valid config with SmartCode off and no settings tolerance",
+    "config": {
+      "accountId": "654331",
+      "loadSmartCode": {
+        "web": false
+      },
+      "settingsTolerance": {
+        "web": ""
+      },
+      "connectionMode": {
+        "web": "device"
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "valid allowlist event filtering",
+    "config": {
+      "accountId": "654331",
+      "eventFilteringOption": "whitelistedEvents",
+      "whitelistedEvents": [
+        {
+          "eventName": "Product Viewed"
+        }
+      ]
+    },
+    "result": true
+  },
+  {
+    "testTitle": "valid denylist event filtering",
+    "config": {
+      "accountId": "654331",
+      "eventFilteringOption": "blacklistedEvents",
+      "blacklistedEvents": [
+        {
+          "eventName": "Credit Card Added"
+        }
+      ]
+    },
+    "result": true
+  },
+  {
+    "testTitle": "valid consent management for OneTrust and custom",
+    "config": {
+      "accountId": "654331",
+      "consentManagement": {
+        "web": [
+          {
+            "provider": "oneTrust",
+            "consents": [
+              {
+                "consent": "C0001"
+              }
+            ]
+          },
+          {
+            "provider": "custom",
+            "resolutionStrategy": "and",
+            "consents": [
+              {
+                "consent": "Marketing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "result": true
+  },
+  {
+    "testTitle": "missing accountId",
+    "config": {
+      "loadSmartCode": {
+        "web": false
+      },
+      "settingsTolerance": {
+        "web": "2000"
+      }
+    },
+    "result": false,
+    "err": [" must have required property 'accountId'"]
+  },
+  {
+    "testTitle": "empty accountId and non-numeric settings tolerance",
+    "config": {
+      "accountId": "",
+      "settingsTolerance": {
+        "web": "2s"
+      }
+    },
+    "result": false,
+    "err": [
+      "accountId must match pattern \"^.{1,100}$\"",
+      "settingsTolerance.web must match pattern \"^$|^[0-9]{1,6}$\""
+    ]
+  },
+  {
+    "testTitle": "non-boolean loadSmartCode",
+    "config": {
+      "accountId": "654331",
+      "loadSmartCode": {
+        "web": "true"
+      }
+    },
+    "result": false,
+    "err": ["loadSmartCode.web must be boolean"]
+  },
+  {
+    "testTitle": "unknown event filtering option",
+    "config": {
+      "accountId": "654331",
+      "eventFilteringOption": "allowlist",
+      "whitelistedEvents": [
+        {
+          "eventName": "x"
+        }
+      ]
+    },
+    "result": false,
+    "err": ["eventFilteringOption must be equal to one of the allowed values"]
+  },
+  {
+    "testTitle": "duplicate consent management provider",
+    "config": {
+      "accountId": "654331",
+      "consentManagement": {
+        "web": [
+          {
+            "provider": "oneTrust",
+            "consents": [
+              {
+                "consent": "C0001"
+              }
+            ]
+          },
+          {
+            "provider": "oneTrust",
+            "consents": [
+              {
+                "consent": "C0002"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "result": false,
+    "err": [
+      "consentManagement.web Only one consent management block can be configured per provider."
+    ]
+  },
+  {
+    "testTitle": "custom consent provider without resolutionStrategy",
+    "config": {
+      "accountId": "654331",
+      "consentManagement": {
+        "web": [
+          {
+            "provider": "custom",
+            "consents": [
+              {
+                "consent": "Marketing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "result": false,
+    "err": [
+      "consentManagement.web.0 must have required property 'resolutionStrategy'",
+      "consentManagement.web.0 must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "deprecated oneTrustCookieCategories key",
+    "config": {
+      "accountId": "654331",
+      "oneTrustCookieCategories": {
+        "web": [
+          {
+            "oneTrustCookieCategory": "C0001"
+          }
+        ]
+      }
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  }
+]
