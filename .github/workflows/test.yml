@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # Fetch all history for diff comparison
+          persist-credentials: false
 
       - name: Fetch base branch
         env:
@@ -31,7 +32,7 @@ jobs:
         run: git fetch origin "${BASE_REF}"
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -48,16 +49,20 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}")
-          echo "CHANGED_FILES<<EOF" >> $GITHUB_ENV
-          echo "$CHANGED_FILES" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          {
+            echo "CHANGED_FILES<<EOF"
+            echo "$CHANGED_FILES"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
 
       - name: Filter changed files for schema validation
         id: filter_changed_files
         run: |
-          FILES_TO_VALIDATE=$(echo "$CHANGED_FILES" | grep -v "src/configurations/sources" || true)
+          # Sources are excluded, except those whose schema.json is generated from ui-config
+          # and must not drift from it (the Webhook source, for userIdPath).
+          FILES_TO_VALIDATE=$( { echo "$CHANGED_FILES" | grep -v "src/configurations/sources" || true; echo "$CHANGED_FILES" | grep "src/configurations/sources/webhook/" || true; } )
           FILES_TO_VALIDATE=$(echo "$FILES_TO_VALIDATE" | tr '\n' ' ')
-          echo "files_to_validate=$FILES_TO_VALIDATE" >> $GITHUB_ENV
+          echo "files_to_validate=$FILES_TO_VALIDATE" >> "$GITHUB_ENV"
 
       - name: Output Filtered files (remove later after sanity)
         run: echo "$files_to_validate"
@@ -65,7 +70,7 @@ jobs:
       - name: Run schema validation for changed files
         run: |
           chmod +x scripts/run-schema-validation.sh
-          scripts/run-schema-validation.sh $files_to_validate
+          scripts/run-schema-validation.sh "$files_to_validate"
       - name: Run account validation for changed files
         run: |
           chmod +x scripts/validate_diff_accounts.sh

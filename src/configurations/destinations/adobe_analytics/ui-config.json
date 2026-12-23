@@ -196,7 +196,42 @@
                     "configKey": "proxyNormalUrl",
                     "regex": "(?!.*\\.ngrok\\.io)^(.{0,100})$",
                     "regexErrorMessage": "Please put a valid url",
-                    "note": "Enter your proxy url for hosting adobe analytics JS SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js.js"
+                    "note": [
+                      "Enter your proxy URL for hosting Adobe Analytics JS SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js.js. We recommend also setting the hash field so that we can verify its integrity.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Core SDK's SRI hash",
+                    "configKey": "proxyNormalUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "chips": {
+                      "regex": "^sha384-[A-Za-z0-9+/]{64}$",
+                      "regexErrorMessage": "Invalid hash. Enter a sha384 hash (sha384-<hash>).",
+                      "maxTextLength": 15
+                    },
+                    "regexErrorMessage": "Enter up to 5 sha384 hashes (sha384-<hash>).",
+                    "required": false,
+                    "note": [
+                      "Optional. Subresource Integrity (SRI) SHA384 hash of the script at the specified URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy"
+                      }
+                    ],
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyNormalUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   },
                   {
                     "type": "textInput",
@@ -204,7 +239,42 @@
                     "configKey": "proxyHeartbeatUrl",
                     "regex": "(?!.*\\.ngrok\\.io)^(.{0,100})$",
                     "regexErrorMessage": "Please put a valid url",
-                    "note": "Enter your proxy url for hosting adobe analytics Heartbeat SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js-heartbeat.js"
+                    "note": [
+                      "Enter your proxy URL for hosting Adobe Analytics Heartbeat SDK. By default it is https://cdn.rudderlabs.com/adobe-analytics-js/adobe-analytics-js-heartbeat.js. We recommend also setting the hash field so that we can verify its integrity.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "textInput",
+                    "label": "Heartbeat SDK's SRI hash",
+                    "configKey": "proxyHeartbeatUrlIntegrity",
+                    "clearValueWhenHidden": true,
+                    "regex": "^$|^sha384-[A-Za-z0-9+/]{64}( sha384-[A-Za-z0-9+/]{64}){0,4}$",
+                    "chips": {
+                      "regex": "^sha384-[A-Za-z0-9+/]{64}$",
+                      "regexErrorMessage": "Invalid hash. Enter a sha384 hash (sha384-<hash>).",
+                      "maxTextLength": 15
+                    },
+                    "regexErrorMessage": "Enter up to 5 sha384 hashes (sha384-<hash>).",
+                    "required": false,
+                    "note": [
+                      "Optional. Subresource Integrity (SRI) SHA384 hash of the script at the specified URL. The browser blocks the script if it doesn't match. You can enter up to 5 hashes separated by spaces, for example the old and new hash while you update the script. The host must allow CORS.",
+                      {
+                        "text": "Learn more",
+                        "link": "https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#vendorsdkversionpolicy"
+                      }
+                    ],
+                    "preRequisites": {
+                      "fields": [
+                        {
+                          "configKey": "proxyHeartbeatUrl",
+                          "exists": true
+                        }
+                      ]
+                    }
                   }
                 ]
               }

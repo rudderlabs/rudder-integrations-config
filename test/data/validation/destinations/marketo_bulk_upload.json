@@ -703,5 +703,46 @@
       "consentManagement.cloud.0 must have required property 'resolutionStrategy'",
       "consentManagement.cloud.0 must match \"then\" schema"
     ]
+  },
+  {
+    "config": {
+      "munchkinId": "123-ABC-456",
+      "clientId": "1234567890",
+      "clientSecret": "1234567890"
+    },
+    "result": true
+  },
+  {
+    "config": {
+      "munchkinId": "a/b?",
+      "clientId": "1234567890",
+      "clientSecret": "1234567890"
+    },
+    "result": false,
+    "err": [
+      "munchkinId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
+  },
+  {
+    "config": {
+      "munchkinId": "a.b",
+      "clientId": "1234567890",
+      "clientSecret": "1234567890"
+    },
+    "result": false,
+    "err": [
+      "munchkinId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
+  },
+  {
+    "config": {
+      "munchkinId": "123-ABC-456 ",
+      "clientId": "1234567890",
+      "clientSecret": "1234567890"
+    },
+    "result": false,
+    "err": [
+      "munchkinId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
   }
 ]
