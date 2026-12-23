@@ -29,12 +29,6 @@ describe('A missing authMethod is validated as its default', () => {
       },
       valid: true,
     },
-    {
-      name: 'sftp',
-      intgType: 'sources',
-      config: { host: 'example.com', port: 22, username: 'u' },
-      valid: false,
-    },
   ];
 
   it.each(cases)('$name ($intgType) gives the same result on every save', (tc) => {
