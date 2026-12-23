@@ -2,6 +2,87 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.205.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.204.0...v1.205.0) (2026-12-18)
+
+
+### Features
+
+* **customerio_audience:** add version 2 with a linked account (DEX-1326) ([#2974](https://github.com/rudderlabs/rudder-integrations-config/issues/2974)) ([c339380](https://github.com/rudderlabs/rudder-integrations-config/commit/c339380b26e6c7e43cd68f9a3b4ebf79c5c7a575))
+
+## [1.204.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.1...v1.204.0) (2026-12-17)
+
+
+### Features
+
+* **salesforce_bulk_upload:** add dedicated v2 oauth account ([#2968](https://github.com/rudderlabs/rudder-integrations-config/issues/2968)) ([09c1c8d](https://github.com/rudderlabs/rudder-integrations-config/commit/09c1c8d0a401e7281820c632f2e9b212660cf761))
+
+## [1.203.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.203.0...v1.203.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* validate TVSquared and Qualtrics ID formats ([#2970](https://github.com/rudderlabs/rudder-integrations-config/issues/2970)) ([407eb07](https://github.com/rudderlabs/rudder-integrations-config/commit/407eb0786fb2151059aaf3d0114155442f1a7ce3))
+
+
+### Miscellaneous
+
+* add terraform impact analysis skill ([#2967](https://github.com/rudderlabs/rudder-integrations-config/issues/2967)) ([075425e](https://github.com/rudderlabs/rudder-integrations-config/commit/075425e4e5aa6f36e2a3d90a23b90129a9ed573c))
+
+## [1.203.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.202.0...v1.203.0) (2026-12-16)
+
+
+### Features
+
+* **config:** add optional sha384 integrity settings for script urls ([#2928](https://github.com/rudderlabs/rudder-integrations-config/issues/2928)) ([9bbc8a8](https://github.com/rudderlabs/rudder-integrations-config/commit/9bbc8a853b87860a3b1e7df5ce66e5dd0e0aa8a7))
+
+
+### Bug Fixes
+
+* **webhook:** accept a null webhook source config ([#2966](https://github.com/rudderlabs/rudder-integrations-config/issues/2966)) ([ce43e04](https://github.com/rudderlabs/rudder-integrations-config/commit/ce43e0494c340f834f88c9438b689df916062f8c))
+
+
+### Miscellaneous
+
+* **ci:** update dependabot config and disable checkout credential persistence ([#2964](https://github.com/rudderlabs/rudder-integrations-config/issues/2964)) ([70c2769](https://github.com/rudderlabs/rudder-integrations-config/commit/70c27699bc3c544a3075474ad24a74acd1ee9693))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#2932](https://github.com/rudderlabs/rudder-integrations-config/issues/2932)) ([4475d17](https://github.com/rudderlabs/rudder-integrations-config/commit/4475d179f1c840e3a1de411689b8cabaa64e0f3e))
+
+## [1.202.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.201.0...v1.202.0) (2026-12-15)
+
+
+### Features
+
+* **webhook:** add User ID field path setting to webhook source ([#2949](https://github.com/rudderlabs/rudder-integrations-config/issues/2949)) ([991d7c8](https://github.com/rudderlabs/rudder-integrations-config/commit/991d7c84247d621bf0b608948c0776ed792a51ea))
+* **wingify:** add Wingify web device-mode destination ([#2962](https://github.com/rudderlabs/rudder-integrations-config/issues/2962)) ([f5eca2c](https://github.com/rudderlabs/rudder-integrations-config/commit/f5eca2cbc7d50af72ed9050f7705983258aee69a))
+
+
+### Bug Fixes
+
+* drop unused cloud and shopify source types from bing ads and x audience ([#2956](https://github.com/rudderlabs/rudder-integrations-config/issues/2956)) ([cf1ad2f](https://github.com/rudderlabs/rudder-integrations-config/commit/cf1ad2f55d6a1016244de95a06c3b2595407619a))
+
+
+### Miscellaneous
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#2957](https://github.com/rudderlabs/rudder-integrations-config/issues/2957)) ([cc84ea3](https://github.com/rudderlabs/rudder-integrations-config/commit/cc84ea37f461b9df8aff7060c86d8ecab1d36cfe))
+* **deps:** bump step-security/harden-runner from 2.23.0 to 2.24.0 ([#2958](https://github.com/rudderlabs/rudder-integrations-config/issues/2958)) ([c21b51f](https://github.com/rudderlabs/rudder-integrations-config/commit/c21b51f079f90164c1492e1e10e34dbde9209221))
+
+## [1.201.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.200.0...v1.201.0) (2026-12-09)
+
+
+### Features
+
+* **maxcompute:** move maxcompute destination to public beta ([#2948](https://github.com/rudderlabs/rudder-integrations-config/issues/2948)) ([646438a](https://github.com/rudderlabs/rudder-integrations-config/commit/646438adff7a549f336dba756d6f190d721e2dc7))
+* promote HubSpot, Braze and Gainsight PX Audience to GA ([#2947](https://github.com/rudderlabs/rudder-integrations-config/issues/2947)) ([9023c99](https://github.com/rudderlabs/rudder-integrations-config/commit/9023c995432077dc65b4a406b37622a639edb10c))
+
+
+### Bug Fixes
+
+* correct klaviyo bulk upload list id note ([#2955](https://github.com/rudderlabs/rudder-integrations-config/issues/2955)) ([1301775](https://github.com/rudderlabs/rudder-integrations-config/commit/13017759c7046503d37d89b6d44b9c1d3a109cd7))
+
+
+### Miscellaneous
+
+* **googlepubsub:** remove workload identity federation feature flag ([#2945](https://github.com/rudderlabs/rudder-integrations-config/issues/2945)) ([9bbd22a](https://github.com/rudderlabs/rudder-integrations-config/commit/9bbd22ae181387a219e3a8d1544974e1a856721e))
+
 ## [1.200.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.199.0...v1.200.0) (2026-12-08)
 
 
