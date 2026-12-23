@@ -408,7 +408,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -457,7 +458,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -506,7 +508,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -555,7 +558,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -604,7 +608,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -653,7 +658,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -702,7 +708,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -751,7 +758,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -800,7 +808,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -849,7 +858,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -898,7 +908,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -947,7 +958,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -996,7 +1008,8 @@
                     "required": ["resolutionStrategy"]
                   }
                 }
-              ]
+              ],
+              "required": ["provider"]
             },
             "uniqueItemProperties": ["provider"],
             "errorMessage": {
@@ -1218,6 +1231,11 @@
         },
         "then": {
           "properties": {
+            "authMethod": {
+              "type": "string",
+              "enum": ["serviceAccountKey", "workloadIdentityFederation"],
+              "default": "serviceAccountKey"
+            },
             "bucketName": {
               "type": "string",
               "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^((?!goog)(?!.*google.*)(?!^(\\d+(\\.|$)){4}$)(?!.*\\.\\..*)[a-z0-9][a-z0-9-._]{1,61}[a-z0-9])$"
@@ -1225,13 +1243,9 @@
             "storageIntegration": {
               "type": "string",
               "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{1,100})$"
-            },
-            "credentials": {
-              "type": "string",
-              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.*"
             }
           },
-          "required": ["bucketName", "storageIntegration", "credentials"]
+          "required": ["bucketName", "storageIntegration"]
         }
       },
       {
@@ -1291,6 +1305,72 @@
               },
               "required": ["sasToken", "useSASTokens"]
             }
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "cloudProvider": {
+              "const": "GCP"
+            },
+            "useRudderStorage": {
+              "const": false
+            },
+            "authMethod": {
+              "const": "serviceAccountKey"
+            }
+          },
+          "required": ["cloudProvider", "useRudderStorage"]
+        },
+        "then": {
+          "properties": {
+            "credentials": {
+              "type": "string",
+              "pattern": "(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|.*"
+            }
+          },
+          "required": ["credentials"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "cloudProvider": {
+              "const": "GCP"
+            },
+            "useRudderStorage": {
+              "const": false
+            },
+            "authMethod": {
+              "const": "workloadIdentityFederation"
+            }
+          },
+          "required": ["cloudProvider", "useRudderStorage", "authMethod"]
+        },
+        "then": {
+          "properties": {
+            "workloadIdentityProjectNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "workloadIdentityPoolId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityProviderId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityTargetServiceAccount": {
+              "type": "string",
+              "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+            }
+          },
+          "required": [
+            "workloadIdentityProjectNumber",
+            "workloadIdentityPoolId",
+            "workloadIdentityProviderId"
           ]
         }
       }

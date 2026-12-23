@@ -1151,16 +1151,17 @@
         },
         "then": {
           "properties": {
+            "authMethod": {
+              "type": "string",
+              "enum": ["serviceAccountKey", "workloadIdentityFederation"],
+              "default": "serviceAccountKey"
+            },
             "bucketName": {
               "type": "string",
               "pattern": "(^env[.].+)|^((?!goog)(?!.*google.*)(?!^(\\d+(\\.|$)){4}$)(?!.*\\.\\..*)[a-z0-9][a-z0-9-._]{1,61}[a-z0-9])$"
-            },
-            "credentials": {
-              "type": "string",
-              "pattern": "(^env[.].+)|.+"
             }
           },
-          "required": ["bucketName", "credentials"]
+          "required": ["bucketName"]
         }
       },
       {
@@ -1247,6 +1248,72 @@
             }
           },
           "required": ["bucketName", "endPoint", "accessKeyID", "secretAccessKey", "useSSL"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "bucketProvider": {
+              "const": "GCS"
+            },
+            "useRudderStorage": {
+              "const": false
+            },
+            "authMethod": {
+              "const": "serviceAccountKey"
+            }
+          },
+          "required": ["bucketProvider", "useRudderStorage", "authMethod"]
+        },
+        "then": {
+          "properties": {
+            "credentials": {
+              "type": "string",
+              "pattern": "(^env[.].+)|.+"
+            }
+          },
+          "required": ["credentials"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "bucketProvider": {
+              "const": "GCS"
+            },
+            "useRudderStorage": {
+              "const": false
+            },
+            "authMethod": {
+              "const": "workloadIdentityFederation"
+            }
+          },
+          "required": ["bucketProvider", "useRudderStorage", "authMethod"]
+        },
+        "then": {
+          "properties": {
+            "workloadIdentityProjectNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "workloadIdentityPoolId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityProviderId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityTargetServiceAccount": {
+              "type": "string",
+              "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+            }
+          },
+          "required": [
+            "workloadIdentityProjectNumber",
+            "workloadIdentityPoolId",
+            "workloadIdentityProviderId"
+          ]
         }
       }
     ],
