@@ -43,13 +43,14 @@
     "err": ["project must match pattern \"^(.{1,100})$\""]
   },
   {
-    "testTitle": "Empty credentials without authMethod are accepted (known trade-off: rejected on main; the generator cannot emit else)",
+    "testTitle": "Empty credentials without authMethod are rejected (key authentication)",
     "config": {
       "project": "my-sample-project-19XX23",
       "namespace": "RUDDER_NAMESPACE",
       "credentials": ""
     },
-    "result": true
+    "result": false,
+    "err": ["credentials must match pattern \".+\"", " must match \"then\" schema"]
   },
   {
     "testTitle": "Without project",
@@ -70,12 +71,13 @@
     "err": [" must have required property 'namespace'"]
   },
   {
-    "testTitle": "Missing credentials without authMethod are accepted (known trade-off: rejected on main; the generator cannot emit else)",
+    "testTitle": "Missing credentials without authMethod are rejected (key authentication)",
     "config": {
       "project": "my-sample-project-19XX23",
       "namespace": "RUDDER_NAMESPACE"
     },
-    "result": true
+    "result": false,
+    "err": [" must have required property 'credentials'", " must match \"then\" schema"]
   },
   {
     "testTitle": "Explicit service account key authentication",
