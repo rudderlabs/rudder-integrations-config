@@ -1,43 +1,72 @@
 [
   {
+    "testTitle": "Account only",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": "test-api-key",
-      "appApiKey": "test-app-api-key",
-      "region": "US"
+      "rudderAccountId": "acc-123"
     },
     "result": true
   },
   {
-    "config": {},
+    "testTitle": "Account with region is rejected (the account owns region)",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "region": "EU"
+    },
     "result": false,
-    "err": [
-      " must have required property 'siteId'",
-      " must have required property 'apiKey'",
-      " must have required property 'appApiKey'"
-    ]
+    "err": [" must NOT have additional properties"]
   },
   {
+    "testTitle": "Account with an inline region is rejected",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": 123,
-      "appApiKey": [],
+      "rudderAccountId": "acc-123",
       "region": "IN"
     },
     "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Without an account (other keys only)",
+    "config": {
+      "oneTrustCookieCategories": {
+        "warehouse": []
+      }
+    },
+    "result": false,
+    "err": [" must have required property 'rudderAccountId'"]
+  },
+  {
+    "testTitle": "Empty config",
+    "config": {},
+    "result": false,
+    "err": [" must have required property 'rudderAccountId'"]
+  },
+  {
+    "testTitle": "Account with an inline key",
+    "config": {
+      "rudderAccountId": "acc-123",
+      "apiKey": "test-api-key"
+    },
+    "result": false,
+    "err": [" must NOT have additional properties"]
+  },
+  {
+    "testTitle": "Inline credentials without an account",
+    "config": {
+      "siteId": "test-site-id",
+      "apiKey": "test-api-key",
+      "appApiKey": "test-app-api-key"
+    },
+    "result": false,
     "err": [
-      "apiKey must be string",
-      "appApiKey must be string",
-      "region must be equal to one of the allowed values"
+      " must have required property 'rudderAccountId'",
+      " must NOT have additional properties",
+      " must NOT have additional properties",
+      " must NOT have additional properties"
     ]
   },
   {
     "testTitle": "With duplicate consent management providers config - warehouse",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": "dummy-test-value",
-      "appApiKey": "dummy-test-value",
-      "region": "US",
       "consentManagement": {
         "warehouse": [
           {
@@ -57,7 +86,8 @@
             ]
           }
         ]
-      }
+      },
+      "rudderAccountId": "acc-123"
     },
     "result": false,
     "err": [
@@ -65,64 +95,38 @@
     ]
   },
   {
-    "testTitle": "With consent management custom provider config invalid provider value",
+    "testTitle": "Account id over 100 characters",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": "dummy-test-value",
-      "appApiKey": "dummy-test-value",
-      "region": "US",
-      "consentManagement": {
-        "warehouse": [
-          {
-            "provider": "dummyProvider"
-          }
-        ]
-      }
+      "rudderAccountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "result": false,
-    "err": ["consentManagement.warehouse.0.provider must be equal to one of the allowed values"]
+    "err": ["rudderAccountId must match pattern \"^.{1,100}$\""]
   },
   {
-    "testTitle": "With consent management custom provider config and invalid resolutionStrategy value",
+    "testTitle": "Blank account id",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": "dummy-test-value",
-      "appApiKey": "dummy-test-value",
-      "region": "US",
-      "consentManagement": {
-        "warehouse": [
-          {
-            "provider": "custom",
-            "resolutionStrategy": "nor"
-          }
-        ]
-      }
+      "rudderAccountId": ""
     },
     "result": false,
-    "err": [
-      "consentManagement.warehouse.0.resolutionStrategy must be equal to one of the allowed values",
-      "consentManagement.warehouse.0 must match \"then\" schema"
-    ]
+    "err": ["rudderAccountId must match pattern \"^.{1,100}$\""]
   },
   {
-    "testTitle": "With consent management custom provider config and no resolutionStrategy value",
+    "testTitle": "Consent row without a provider",
     "config": {
-      "siteId": "test-site-id",
-      "apiKey": "dummy-test-value",
-      "appApiKey": "dummy-test-value",
-      "region": "US",
+      "rudderAccountId": "acc-123",
       "consentManagement": {
         "warehouse": [
           {
-            "provider": "custom"
+            "consents": [
+              {
+                "consent": "marketing"
+              }
+            ]
           }
         ]
       }
     },
     "result": false,
-    "err": [
-      "consentManagement.warehouse.0 must have required property 'resolutionStrategy'",
-      "consentManagement.warehouse.0 must match \"then\" schema"
-    ]
+    "err": ["consentManagement.warehouse.0 must have required property 'provider'"]
   }
 ]

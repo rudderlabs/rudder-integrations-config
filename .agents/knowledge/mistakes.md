@@ -96,3 +96,12 @@
 
 - `test/validation.test.ts::getAccountDefinitionConfig` looks up the actual account directory (for legacy Salesforce OAuth, `salesforce_oauth`), not the definition name (`DESTINATION_SALESFORCE_OAUTH`); passing the definition name fails the lookup.
 - `src/validator/index.ts::validateAccountDefinitions` enables AJV `useDefaults`. A schema default on `displayOptions.deprecationLabel` would hide a missing required label during validation, so deprecated definitions require the label and both banner fields without defaults; nondeprecated definitions may omit all three.
+
+## SDK-7362 — Schema Warning Comparison Missed Integrity Drift
+
+- For changed destinations, `npm run check:schema:destination` may exit 0 while printing generator warnings; the changed-file `scripts/run-schema-validation.sh` CI path can fail on those warnings even when Jest passes. In the SDK-7362 SRI change, nine existing consent-management/required warnings were initially treated as new failures. Distinguish baseline warnings from new drift by comparing full warning bodies with the base branch, not just the check command's exit status.
+- Warning comparison alone can miss real schema drift: `scripts/schemaGenerator.py::generate_warnings_for_each_type` skips prerequisite-gated fields, including GA4's flat `configSchema.properties.sdkBaseUrlIntegrity.pattern`. Compare generated-schema differences too when judging whether a changed destination is aligned.
+
+## INT-7863 — Bulk Upload Consent Schema Drift Blocked CI
+
+- Editing `src/configurations/destinations/salesforce_bulk_upload/db-config.json` triggers `scripts/run-schema-validation.sh` for the entire destination triplet. During the OAuth V2 account addition, Jest passed but CI failed on an existing `consentManagement.warehouse.items.required` schema-generator diff: the UI requires `provider`, while the persisted schema omitted `required: ["provider"]` on the item. Align the item schema with the UI; do not add the requirement only to the conditional custom-provider branch or assume a passing Jest run clears the destination's schema-validation gate.
