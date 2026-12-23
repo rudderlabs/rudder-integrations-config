@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.205.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.205.0...v1.205.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **clevertap:** forward only config keys the client SDKs use ([#2982](https://github.com/rudderlabs/rudder-integrations-config/issues/2982)) ([f0834ec](https://github.com/rudderlabs/rudder-integrations-config/commit/f0834ec3a4ca6f7f8f62b56b29543fbd97c1ce67))
+* **lotame:** validate URL templates and mapping keys [SDK-7784] ([#2978](https://github.com/rudderlabs/rudder-integrations-config/issues/2978)) ([d70358d](https://github.com/rudderlabs/rudder-integrations-config/commit/d70358d26cab1d06c4431b120a5289b5c2712d9c))
+* marketo bulk upload accepts any munchkin id ([#2976](https://github.com/rudderlabs/rudder-integrations-config/issues/2976)) ([ba571fe](https://github.com/rudderlabs/rudder-integrations-config/commit/ba571fe7dd7d5eee2234460d98cd31745031ad47))
+* **monday:** accept only digits for board id ([#2981](https://github.com/rudderlabs/rudder-integrations-config/issues/2981)) ([c26c29d](https://github.com/rudderlabs/rudder-integrations-config/commit/c26c29d6bad6590328ede5b343b979e6f221b7de))
+* **schema-generator:** require credentials when authMethod is absent ([#2983](https://github.com/rudderlabs/rudder-integrations-config/issues/2983)) ([d920e4e](https://github.com/rudderlabs/rudder-integrations-config/commit/d920e4e7168f507846cbbd01a6b0addbb20d42c4))
+
 ## [1.205.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.204.0...v1.205.0) (2026-12-18)
 
 
