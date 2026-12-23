@@ -1749,6 +1749,72 @@
     "err": [" must have required property 'workloadIdentityPoolId'", " must match \"then\" schema"]
   },
   {
+    "testTitle": "GCS staging with Workload Identity Federation requires the pool project number",
+    "config": {
+      "account": "test-account",
+      "database": "test-database",
+      "warehouse": "test-warehouse",
+      "user": "test-user",
+      "password": "test-password",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "roleBasedAuth": false,
+      "storageIntegration": "gcp_int",
+      "prefix": "",
+      "cloudProvider": "GCP",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProviderId": "rudderstack-aws",
+      "workloadIdentityPoolId": "rudderstack-pool"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityProjectNumber'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
+    "testTitle": "GCS staging with Workload Identity Federation requires the provider ID",
+    "config": {
+      "account": "test-account",
+      "database": "test-database",
+      "warehouse": "test-warehouse",
+      "user": "test-user",
+      "password": "test-password",
+      "sslMode": "disable",
+      "syncFrequency": "30",
+      "useRudderStorage": false,
+      "roleBasedAuth": false,
+      "storageIntegration": "gcp_int",
+      "prefix": "",
+      "cloudProvider": "GCP",
+      "bucketName": "test-bucket",
+      "endPoint": "",
+      "useSSL": true,
+      "excludeWindow": {
+        "excludeWindowStartTime": "",
+        "excludeWindowEndTime": ""
+      },
+      "syncStartAt": "16:30",
+      "authMethod": "workloadIdentityFederation",
+      "workloadIdentityProjectNumber": "123456789012",
+      "workloadIdentityPoolId": "rudderstack-pool"
+    },
+    "result": false,
+    "err": [
+      " must have required property 'workloadIdentityProviderId'",
+      " must match \"then\" schema"
+    ]
+  },
+  {
     "testTitle": "GCS staging with Workload Identity Federation rejects a pool ID starting with gcp-",
     "config": {
       "account": "test-account",

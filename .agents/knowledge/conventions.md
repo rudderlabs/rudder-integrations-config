@@ -471,7 +471,7 @@
 
 - Postgres, Snowflake (`cloudProvider` = `GCP`), MSSQL, ClickHouse, Delta Lake and Azure Synapse expose `authMethod` and the `workloadIdentity*` fields only for GCS staging (`preRequisiteField` = provider + `useRudderStorage: false`, plus `authMethod` for the credential and WIF fields). The keys must stay exactly `authMethod` / `workloadIdentity*`: rudder-go-kit's GCS file manager reads them straight from the destination config.
 - In each `schema.json`, the GCS staging block declares `authMethod` with `default: serviceAccountKey`, and the key-mode block that requires `credentials` comes after it in `allOf`. With `useDefaults: true` (config-backend and the test validator) the default is filled in first, so an existing GCS config without `authMethod` still requires credentials. Keep that ordering.
-- `postgres`, `azure_synapse`, `clickhouse` and `deltalake` are in the schema generator's `EXCLUDED_DEST`, so their schemas are hand-maintained; the GCS auth blocks there mirror what the generator emits for `snowflake` and `mssql`. Do not run `-update` on `snowflake`/`mssql` just to add these blocks: it also rewrites unrelated properties that are already out of sync on main.
+- `postgres`, `azure_synapse`, `clickhouse` and `deltalake` are in the schema generator's `EXCLUDED_DEST`, so their schemas are hand-maintained; the GCS auth blocks there mirror what the generator emits for `snowflake` and `mssql`. On `snowflake`/`mssql`, adopt the generator's output only for the pieces it warns about and keep hand-maintained properties: `-update` would also drop properties the generator does not know.
 
 ## INT-7863 — Salesforce Bulk Upload OAuth V2 Compatibility
 
