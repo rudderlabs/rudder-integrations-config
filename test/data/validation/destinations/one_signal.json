@@ -823,5 +823,37 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "V2 with an API key",
+    "config": {
+      "appId": "dummy-test-value",
+      "version": "V2",
+      "apiKey": "dummy-api-key"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "V2 with an empty API key",
+    "config": {
+      "appId": "dummy-test-value",
+      "version": "V2",
+      "apiKey": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "V2 with an API key over 200 characters",
+    "config": {
+      "appId": "dummy-test-value",
+      "version": "V2",
+      "apiKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": false,
+    "err": [
+      "apiKey must match pattern \"^(.{0,200})$\"",
+      " must match \"then\" schema",
+      " must match a schema in anyOf"
+    ]
   }
 ]
