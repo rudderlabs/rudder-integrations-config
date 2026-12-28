@@ -296,7 +296,7 @@ describe('Validation Tests', () => {
     );
     const rootUi = JSON.parse(fs.readFileSync(path.join(directory, 'ui-config.json'), 'utf-8'));
 
-    it('root v2 uses native dispatch and a closed gate', () => {
+    it('root v2 uses native dispatch and is ungated', () => {
       expect(rootDefinition.version).toBe('2.0');
       expect(rootDefinition.config.cdkV2Enabled).toBeUndefined();
       expect(rootDefinition.config.destConfig.defaultConfig).toEqual(
@@ -309,9 +309,7 @@ describe('Validation Tests', () => {
       );
       expect(rootDefinition.config.destConfig.defaultConfig).not.toContain('propertiesMapping');
       expect(rootDefinition.config.destConfig.defaultConfig).not.toContain('isDefaultMapping');
-      expect(rootDefinition.options.hidden.gate.flags).toEqual([
-        { name: 'AMP_enable-http-v2-destination', value: false },
-      ]);
+      expect(rootDefinition.options.hidden).toBeUndefined();
       // The create flow renders only Initial setup, including supported message types.
       const initialGroups = rootUi.uiConfig.baseTemplate[0].sections[0].groups;
       const { fields } = initialGroups[0];
@@ -433,8 +431,7 @@ describe('Validation Tests', () => {
   // linked to every account in its accounts directory, and v1 fixtures in versions/<name>-v1.json.
   describe('Versioned destinations with accounts', () => {
     const versionedNames = ['customerio_audience', 'http', 'zendesk'];
-    // HTTP accounts are not gated: the gate lives on the destination only.
-    const ungatedAccounts = new Set(['http']);
+    const ungated = new Set(['http']);
 
     versionedNames.forEach((name) => {
       describe(name, () => {
@@ -458,17 +455,22 @@ describe('Validation Tests', () => {
           expect(archived.config.destConfig.defaultConfig).not.toContain('rudderAccountId');
         });
 
-        it('gates v2 and its accounts while leaving v1 visible', () => {
+        it(`${
+          ungated.has(name) ? 'leaves v2 and its accounts ungated' : 'gates v2 and its accounts'
+        } while leaving v1 visible`, () => {
+          expect(archived.options.hidden).toBeUndefined();
+          if (ungated.has(name)) {
+            expect(root.options.hidden).toBeUndefined();
+            accountDefinitions.forEach((account) => {
+              expect(account.displayOptions?.hidden).toBeUndefined();
+            });
+            return;
+          }
           const gate = {
             flags: [{ name: `AMP_enable-${name.replace(/_/g, '-')}-v2-destination`, value: false }],
           };
           expect(root.options.hidden.gate).toEqual(gate);
-          expect(archived.options.hidden).toBeUndefined();
           accountDefinitions.forEach((account) => {
-            if (ungatedAccounts.has(name)) {
-              expect(account.displayOptions?.hidden).toBeUndefined();
-              return;
-            }
             expect(account.displayOptions.hidden.gate).toEqual(gate);
           });
         });
@@ -671,7 +673,7 @@ describe('Google Cloud Pub/Sub destination UI config', () => {
 describe('HTTP versioned authentication definitions', () => {
   const base = path.resolve('src/configurations/destinations/http');
 
-  it('keeps the v1 inline credential definition and gated, account-linked v2', () => {
+  it('keeps the v1 inline credential definition and ungated, account-linked v2', () => {
     const root = readJson(path.join(base, 'db-config.json'));
     const previous = readJson(path.join(base, 'versions/1/db-config.json'));
     expect(previous.version).toBe('1.0');
@@ -684,9 +686,7 @@ describe('HTTP versioned authentication definitions', () => {
     expect(root.config.destConfig.defaultConfig).toEqual(
       expect.arrayContaining(['rudderAccountId', 'username', 'password', 'apiKeyName']),
     );
-    expect(root.options.hidden.gate.flags).toEqual([
-      { name: 'AMP_enable-http-v2-destination', value: false },
-    ]);
+    expect(root.options.hidden).toBeUndefined();
   });
 
   it.each([
