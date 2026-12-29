@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file by release-please based on conventional commits.
 
+## [1.206.0](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.205.1...v1.206.0) (2026-12-29)
+
+
+### Features
+
+* **salesforce:** add instance_url to oauth account options ([#2977](https://github.com/rudderlabs/rudder-integrations-config/issues/2977)) ([2cd60cf](https://github.com/rudderlabs/rudder-integrations-config/commit/2cd60cf2442cb0908c0f7302622aa42bc9939427))
+
+
+### Miscellaneous
+
+* **http:** remove v2 destination feature flag ([#2988](https://github.com/rudderlabs/rudder-integrations-config/issues/2988)) ([7ab51b3](https://github.com/rudderlabs/rudder-integrations-config/commit/7ab51b37633e7f6103e9101e1964fc47bac361dc))
+
 ## [1.205.1](https://github.com/rudderlabs/rudder-integrations-config/compare/v1.205.0...v1.205.1) (2026-12-23)
 
 
