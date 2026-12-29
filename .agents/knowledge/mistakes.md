@@ -105,3 +105,7 @@
 ## INT-7863 — Bulk Upload Consent Schema Drift Blocked CI
 
 - Editing `src/configurations/destinations/salesforce_bulk_upload/db-config.json` triggers `scripts/run-schema-validation.sh` for the entire destination triplet. During the OAuth V2 account addition, Jest passed but CI failed on an existing `consentManagement.warehouse.items.required` schema-generator diff: the UI requires `provider`, while the persisted schema omitted `required: ["provider"]` on the item. Align the item schema with the UI; do not add the requirement only to the conditional custom-provider branch or assume a passing Jest run clears the destination's schema-validation gate.
+
+## INT-7860 — Bulk Upload OAuth V2 Exact-Array Assertion
+
+- Code Coverage CI failed when `instance_url` was added to `src/configurations/destinations/salesforce_bulk_upload/accounts/salesforce_bulk_upload_oauth_v2/db-config.json` `config.optionFields`: the Salesforce Bulk Upload OAuth v2 metadata assertion in `test/validation.test.ts` matches the option-fields array exactly and expected only `environment`. Account option additions need a compatible assertion update or a separately landed test change; a db-config-only change cannot pass that existing assertion.
