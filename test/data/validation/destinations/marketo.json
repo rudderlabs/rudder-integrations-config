@@ -894,5 +894,51 @@
     "err": [
       "consentManagement.iosSwift Only one consent management block can be configured per provider."
     ]
+  },
+  {
+    "testTitle": "Munchkin account id",
+    "config": {
+      "accountId": "123-ABC-456",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "createIfNotExist": true
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Munchkin account id from a template",
+    "config": {
+      "accountId": "{{ event.properties.accountId || 123-ABC-456 }}",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "createIfNotExist": true
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Account id with a dot",
+    "config": {
+      "accountId": "123-ABC-456.mktorest.com",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "createIfNotExist": true
+    },
+    "result": false,
+    "err": [
+      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
+  },
+  {
+    "testTitle": "Account id with a slash",
+    "config": {
+      "accountId": "123-ABC-456/rest",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "createIfNotExist": true
+    },
+    "result": false,
+    "err": [
+      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
   }
 ]

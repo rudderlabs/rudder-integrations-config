@@ -26,7 +26,7 @@
     },
     "result": false,
     "err": [
-      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^(.{1,100})$\""
+      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
     ]
   },
   {
@@ -458,6 +458,52 @@
     "result": false,
     "err": [
       "consentManagement.shopify Only one consent management block can be configured per provider."
+    ]
+  },
+  {
+    "testTitle": "Munchkin account id",
+    "config": {
+      "accountId": "123-ABC-456",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "staticListId": "9031"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Munchkin account id from a template",
+    "config": {
+      "accountId": "{{ event.properties.accountId || 123-ABC-456 }}",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "staticListId": "9031"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Account id with a dot",
+    "config": {
+      "accountId": "123-ABC-456.mktorest.com",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "staticListId": "9031"
+    },
+    "result": false,
+    "err": [
+      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
+    ]
+  },
+  {
+    "testTitle": "Account id with a slash",
+    "config": {
+      "accountId": "123-ABC-456/rest",
+      "clientId": "testCLIENTID",
+      "clientSecret": "******",
+      "staticListId": "9031"
+    },
+    "result": false,
+    "err": [
+      "accountId must match pattern \"(^\\{\\{.*\\|\\|(.*)\\}\\}$)|(^env[.].+)|^([A-Za-z0-9-]{1,100})$\""
     ]
   }
 ]
