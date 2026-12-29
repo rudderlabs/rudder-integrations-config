@@ -105,3 +105,8 @@
 ## INT-7863 — Bulk Upload Consent Schema Drift Blocked CI
 
 - Editing `src/configurations/destinations/salesforce_bulk_upload/db-config.json` triggers `scripts/run-schema-validation.sh` for the entire destination triplet. During the OAuth V2 account addition, Jest passed but CI failed on an existing `consentManagement.warehouse.items.required` schema-generator diff: the UI requires `provider`, while the persisted schema omitted `required: ["provider"]` on the item. Align the item schema with the UI; do not add the requirement only to the conditional custom-provider branch or assume a passing Jest run clears the destination's schema-validation gate.
+
+## INT-7943 — MoEngage Consent Schema Warning Blocked CI
+
+- Adding MoEngage `deduplicationKey` while treating the pre-existing missing `consentManagement.<source>.items.required: ["provider"]` as ignorable drift passed Jest (9,546 tests) but failed the Tests workflow: `scripts/run-schema-validation.sh` treats the generator warning for 13 source types as fatal.
+- Corrective direction is to include `required: ["provider"]` for each MoEngage consent-management array item and check for warning-free schema generation as well as passing Jest. The earlier decision to leave the legacy consent schema unchanged did not clear the changed-file CI gate.
