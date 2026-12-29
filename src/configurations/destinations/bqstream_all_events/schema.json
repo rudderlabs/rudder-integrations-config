@@ -1,7 +1,7 @@
 {
   "configSchema": {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "required": ["project", "namespace", "credentials"],
+    "required": ["project", "namespace"],
     "type": "object",
     "properties": {
       "project": {
@@ -17,9 +17,10 @@
         "pattern": "^((?!pg_|PG_|pG_|Pg_).{1,64})$",
         "rs-immutable": true
       },
-      "credentials": {
+      "authMethod": {
         "type": "string",
-        "pattern": ".+"
+        "enum": ["serviceAccountKey", "workloadIdentityFederation"],
+        "default": "serviceAccountKey"
       },
       "partitionColumn": {
         "type": "string",
@@ -72,6 +73,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -121,6 +123,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -170,6 +173,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -219,6 +223,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -268,6 +273,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -317,6 +323,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -366,6 +373,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -415,6 +423,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -464,6 +473,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -513,6 +523,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -562,6 +573,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -611,6 +623,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -660,6 +673,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["provider"],
               "properties": {
                 "provider": {
                   "type": "string",
@@ -764,6 +778,62 @@
           }
         }
       }
-    }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "authMethod": {
+              "const": "serviceAccountKey"
+            }
+          },
+          "required": []
+        },
+        "then": {
+          "properties": {
+            "credentials": {
+              "type": "string",
+              "pattern": ".+"
+            }
+          },
+          "required": ["credentials"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "authMethod": {
+              "const": "workloadIdentityFederation"
+            }
+          },
+          "required": ["authMethod"]
+        },
+        "then": {
+          "properties": {
+            "workloadIdentityProjectNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "workloadIdentityPoolId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityProviderId": {
+              "type": "string",
+              "pattern": "^(?!gcp-)[a-z0-9-]{4,32}$"
+            },
+            "workloadIdentityTargetServiceAccount": {
+              "type": "string",
+              "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+            }
+          },
+          "required": [
+            "workloadIdentityProjectNumber",
+            "workloadIdentityPoolId",
+            "workloadIdentityProviderId"
+          ]
+        }
+      }
+    ]
   }
 }
