@@ -175,3 +175,8 @@
 
 - `scripts/schemaGenerator.py` computes unconditional top-level `required` entries for Pub/Sub's required legacy UI fields in `defaultConfig`, ignoring unified `preRequisites`. After adding key/WIF field gating, it recommends requiring `credentials` and three WIF identifiers together, which would reject valid keyless WIF configurations. `scripts/run-schema-validation.sh` treats these warnings as fatal for changed UI; the wrapper is a release blocker requiring a general generator capability change, not a destination-specific exemption, weakened UI requiredness, or an unconditional schema update.
 - Pub/Sub also has a pre-existing generator warning about missing `required: ["provider"]` in 13 consent-management source-row schemas. Distinguish that baseline drift from the new authentication required-list warning when resolving the release gate.
+
+## INT-7943 — MoEngage Consent Schema Generator Baseline Drift
+
+- `src/configurations/destinations/moengage/schema.json` omits `required: ["provider"]` from legacy `consentManagement.<source>.items` for 13 source types; `scripts/schemaGenerator.py` recommends adding it. Requiring providers would tighten validation of existing saved consent rows, so do not apply that unrelated generated diff when maintaining MoEngage's optional `deduplicationKey` property.
+- `npm run check:schema:destination moengage` can exit 0 while printing this warning, but `scripts/run-schema-validation.sh src/configurations/destinations/moengage/ui-config.json` fails on it even when `deduplicationKey` is aligned. This existing changed-file CI gate needs a compatibility-aware resolution rather than silently tightening the legacy consent contract.

@@ -471,3 +471,8 @@
 
 - In `src/configurations/destinations/salesforce_bulk_upload/accounts/salesforce_bulk_upload_oauth_v2/{ui-config.json,schema.json}`, use the Salesforce OAuth V2 `environment` values `Production` and `Sandbox`; leave the legacy `salesforce_bulk_upload_oauth` lowercase `production`/`sandbox` values unchanged. The V2 rudder-auth implementation must consume the title-case values; confirm that cross-repository contract before deployment.
 - In `salesforce_bulk_upload_oauth/db-config.json` deprecation copy, describe the legacy Connected App as scheduled for retirement on 28 Feb 2027 and direct customers to the External Client App account option. Do not claim V1 reauthorization is already blocked or tell customers to delete still-in-use accounts.
+
+## INT-7943 — MoEngage Deduplication Key Scope
+
+- MoEngage's optional `deduplicationKey` belongs in `src/configurations/destinations/moengage/db-config.json` `config.destConfig.defaultConfig`, not `includeKeys`: it is resolved by the cloud transformer, not a device SDK. Expose it as an optional legacy `textInput` after `useObjectData` in Connection Settings, without a connection-mode prerequisite; keep its UI regex and optional schema pattern aligned at `^(.{0,100})$` so customers can clear the field.
+- Do not supply a `messageId` fallback for MoEngage deduplication: it would change existing payloads, and Reverse ETL may generate a fresh message ID on each send.

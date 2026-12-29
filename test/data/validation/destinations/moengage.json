@@ -717,6 +717,37 @@
     ]
   },
   {
+    "testTitle": "Deduplication Key accepts a single event-field path",
+    "config": {
+      "apiId": "testid",
+      "apiKey": "testkey",
+      "region": "US",
+      "deduplicationKey": "properties.event_id"
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Deduplication Key can be cleared",
+    "config": {
+      "apiId": "testid",
+      "apiKey": "testkey",
+      "region": "US",
+      "deduplicationKey": ""
+    },
+    "result": true
+  },
+  {
+    "testTitle": "Deduplication Key rejects values longer than 100 characters",
+    "config": {
+      "apiId": "testid",
+      "apiKey": "testkey",
+      "region": "US",
+      "deduplicationKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "result": false,
+    "err": ["deduplicationKey must match pattern \"^(.{0,100})$\""]
+  },
+  {
     "testTitle": "With consent management custom provider config and no resolutionStrategy value",
     "config": {
       "apiId": "testid",
